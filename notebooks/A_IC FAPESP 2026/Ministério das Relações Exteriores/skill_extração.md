@@ -1,9 +1,9 @@
 ---
 name: skill_extração
-description: Coleta das Notas à Imprensa do Ministério das Relações Exteriores (MRE), um governo por vez (IC FAPESP 2026). Percorre, página a página, TODAS as páginas da listagem de Notas à Imprensa do site do MRE que trazem notas do período (da primeira até a primeira página inteira anterior a ele), entra em cada nota do período e extrai de forma integral página, título, link, data, hora, número da nota e parágrafos, registrando "(não encontrado)" quando um item não existe na nota. Repete em looping os acessos que falham por queda do site ou timeout, até ler a página, e só então segue para a próxima. Abastece, à medida que extrai, o banco de dados nota_mre(AAAA-AAAA).json, um por governo, e exige no mesmo notebook uma análise prévia do banco (volume, tempo, países, blocos e derivados), feita exclusivamente a partir do arquivo .json gravado. Não produz relatório.
+description: Coleta das Notas à Imprensa do Ministério das Relações Exteriores (MRE), um governo por vez (IC FAPESP 2026). Percorre, página a página, TODAS as páginas da listagem de Notas à Imprensa do site do MRE que trazem notas do período (da primeira página do período, conferida, até a primeira página inteira anterior a ele), entra em cada nota do período e extrai de forma integral página, título, link, data, hora, número da nota e parágrafos, registrando "(não encontrado)" quando um item não existe na nota. Repete a cada 3 s, em looping, os acessos que falham por queda do site ou timeout; a nota que não carrega em 2 minutos é pulada e buscada de novo numa segunda passagem, que abre só as notas que não entraram no banco, e o banco só é dado como concluído quando não falta nenhuma nota do período. Mostra na tela, nota a nota, o que está sendo coletado. Abastece, à medida que extrai, o banco de dados do recorte: nota_mre(AAAA-AAAA).json, um por governo, ou nota_mre(AAAA).json, um por ano, quando o pesquisador divide a coleta por ano (Lula III), e exige no mesmo notebook uma análise prévia do banco (volume, tempo, países, blocos e derivados), feita exclusivamente a partir do arquivo .json gravado. Não produz relatório.
 etapa: 01
-versao: 1.2
-data: 2026-12-04
+versao: 1.4
+data: 2026-12-11
 ---
 
 # Skill de Extração — Notas à Imprensa do MRE (Etapa 01)
@@ -14,9 +14,9 @@ data: 2026-12-04
 
 > ⚠️ **O COMANDO DO PESQUISADOR É A DECISÃO FINAL E É OBEDECIDO EM ÚLTIMA INSTÂNCIA.** Ele prevalece sobre qualquer regra desta skill e sobre qualquer julgamento do agente. Os comandos já dados estão na seção 2 e são obrigatórios; um comando novo prevalece inclusive sobre eles. O agente não reinterpreta, não "melhora" e não deixa de cumprir um comando por achar outra solução mais adequada. Se enxergar um risco, cumpre e menciona o risco em uma linha.
 
-> ⚠️ **INTEGRALIDADE.** A coleta **percorre todas as páginas** da listagem que trazem notas do período, da primeira até a primeira página inteira de notas anteriores a ele (seção 4.2), **entra em todas as notas** do período e extrai o conteúdo de cada uma **de maneira integral**. Nenhuma página é pulada, nenhuma nota do período fica de fora e nenhum parágrafo é resumido, cortado ou omitido. Quando o site cai, a página é pedida de novo, em looping, até ser lida.
+> ⚠️ **INTEGRALIDADE.** A coleta **percorre todas as páginas** da listagem que trazem notas do período, da primeira página que traz notas do período até a primeira página inteira de notas anteriores a ele (seção 4.2), **entra em todas as notas** do período e extrai o conteúdo de cada uma **de maneira integral**. Nenhuma página da listagem é pulada, nenhuma nota do período fica de fora e nenhum parágrafo é resumido, cortado ou omitido. Quando o site cai, a página é pedida de novo a cada 3 s, em looping, até ser lida; só a nota que não carrega em 2 minutos fica para a segunda passagem, que abre só as notas que não entraram no banco, e o banco só é dado como concluído quando não falta nenhuma nota do período (seção 4.6).
 
-> ⚠️ **A ANÁLISE PRÉVIA PARTE DO BANCO DE DADOS `.JSON` GRAVADO.** Neste e em todos os notebooks desta pasta, a análise prévia é feita **exclusivamente a partir do arquivo `nota_mre(AAAA-AAAA).json` gravado em disco**, relido no início da seção de análise. Ela **nunca** usa variáveis da coleta em memória, o site do MRE ou outra fonte. Assim, a análise pode ser refeita a qualquer momento sem coletar de novo (`MODO_COLETA = "não coletar"`, que não acessa o site), e cada resultado corresponde a um arquivo identificado: o notebook mostra o tamanho e o SHA-256 do arquivo analisado (comando do pesquisador de 2026-12-04; seções 6.2 e 6.3).
+> ⚠️ **A ANÁLISE PRÉVIA PARTE DO BANCO DE DADOS `.JSON` GRAVADO.** Neste e em todos os notebooks desta pasta, a análise prévia é feita **exclusivamente a partir do arquivo `.json` do banco gravado em disco** (`nota_mre(AAAA-AAAA).json` ou, na coleta por ano, `nota_mre(AAAA).json`), relido no início da seção de análise. Ela **nunca** usa variáveis da coleta em memória, o site do MRE ou outra fonte. Assim, a análise pode ser refeita a qualquer momento sem coletar de novo (`MODO_COLETA = "não coletar"`, que não acessa o site), e cada resultado corresponde a um arquivo identificado: o notebook mostra o tamanho e o SHA-256 do arquivo analisado (comando do pesquisador de 2026-12-04; seções 6.2 e 6.3).
 
 ---
 
@@ -53,7 +53,7 @@ Os dados produzidos aqui sustentam análises e visualizações que entram em rel
 
 | Etapa | Função | Onde |
 |---|---|---|
-| **01** | **Coleta integral das notas de um governo para o banco `nota_mre(AAAA-AAAA).json` + análise prévia, feita a partir do banco gravado** | **esta skill**, no notebook do governo |
+| **01** | **Coleta integral das notas de um governo para o banco `nota_mre(AAAA-AAAA).json` (ou de um ano, para `nota_mre(AAAA).json`, quando o pesquisador divide a coleta por ano) + análise prévia, feita a partir do banco gravado** | **esta skill**, no notebook do governo (ou do ano) |
 | 02 em diante | Análises de conteúdo e comparações entre governos | skills a criar, por comando do pesquisador |
 
 A análise prévia (seção 6.3) é **descritiva**: ela conhece o banco (quantas notas, quando, sobre quem) e confere a coleta. Não interpreta enquadramentos, não compara governos e não faz análise lexical; isso fica para as etapas seguintes.
@@ -75,20 +75,29 @@ Autonomia não é arbítrio: toda decisão do agente vale igualmente para todas 
 
 ### 2.1. Governos registrados
 
-Um governo, um banco de dados, um notebook. O **espaço amostral** é dado pelos anos indicados pelo pesquisador e decidido pela **data de publicação** que o site mostra para cada nota.
+Um governo, um banco de dados, um notebook; quando o pesquisador divide a coleta por ano, **um ano, um banco de dados, um notebook** (Lula III, comando de 2026-12-11). O **espaço amostral** é dado pelos anos indicados pelo pesquisador e decidido pela **data de publicação** que o site mostra para cada nota.
 
 | Governo | Espaço amostral | Datas de publicação incluídas | Banco de dados | Notebook | Registro |
 |---|---|---|---|---|---|
-| Lula III | 2023–2026 | 01/01/2023 a 31/12/2026 | `nota_mre(2023-2026).json` | `Notas_MRE_Lula_III_(2023-2026).ipynb` | Comando de 2026-12-04; notebook criado em 2026-12-04, com coleta de teste nas 5 primeiras páginas e, no mesmo dia, ampliado ao governo inteiro (seção 2.3) |
+| Lula III | 2023–2026, **coletado por ano** (2023, 2024, 2025 e 2026) | 01/01/2023 a 31/12/2026; cada ano, de 01/01 a 31/12 | `nota_mre(2023).json`, `nota_mre(2024).json`, `nota_mre(2025).json`, `nota_mre(2026).json` | `Notas_MRE_Lula_III_(2023).ipynb`, `…(2024).ipynb`, `…(2025).ipynb`, `…(2026).ipynb` | Comando de 2026-12-04; notebook do governo inteiro criado em 2026-12-04, com coleta de teste nas 5 primeiras páginas e, no mesmo dia, ampliado ao governo inteiro; em 2026-12-10, banco apagado por comando, para a extração ser refeita pelo pesquisador; em 2026-12-11, por comando, coleta dividida por ano, com um notebook e um banco por ano, e banco `nota_mre(2023-2026).json` apagado (o notebook `Notas_MRE_Lula_III_(2023-2026).ipynb` ficou na pasta, sem alteração) (seção 2.3) |
 | Bolsonaro | 2019–2022 | 01/01/2019 a 31/12/2022 | `nota_mre(2019-2022).json` | `Notas_MRE_Bolsonaro_(2019-2022).ipynb` | Comando de 2026-12-04; notebook a criar |
 
 **Observações sobre os governos registrados**
 
-- **Lula III, ano em curso.** Uma coleta feita antes de 31/12/2026 cobre só até a data da coleta e é registrada como `cobertura = "parcial"`. Completar o ano depois é feito por comando, no modo `"atualizar"` (seção 4.7).
+- **Lula III, ano em curso.** Uma coleta feita antes de 31/12/2026 cobre só até a data da coleta e é registrada como `cobertura = "parcial"`. Completar o ano depois é feito por comando, no modo `"atualizar"` do notebook de 2026 (seção 4.7).
 - **Lula III, fim do mandato.** O mandato iniciado em 2023 termina em 5/1/2027 (EC nº 111/2021). As notas de 1º a 4/1/2027 ficam fora do espaço amostral anual, salvo comando do pesquisador.
 - **Bolsonaro.** Se a listagem do site não chegar a 01/01/2019, o banco registra a data mais antiga alcançada e `cobertura = "incompleta"`, e o agente informa o pesquisador. Notas ausentes do site não são buscadas em outras fontes sem comando dele.
 
-**Como acrescentar um governo.** Quando o pesquisador mandar, o agente acrescenta **uma linha** nesta tabela, com a data do comando, e não altera as demais. Os nomes seguem o padrão `nota_mre(<ano inicial>-<ano final>).json` e `Notas_MRE_<Governo>_(<ano inicial>-<ano final>).ipynb`, com `<Governo>` sem espaços nem acentos (`Lula_III`, `Bolsonaro`, `Temer`, `Dilma_II`). Se o pesquisador indicar datas exatas (governo que começa ou termina no meio do ano), elas substituem o ano civil na coluna de datas, e os nomes dos arquivos continuam com os anos.
+**Lula III por ano** (comando de 2026-12-11). Páginas da listagem indicadas pelo pesquisador para cada ano, em 11/12/2026 (`B_START_INICIAL` e `B_START_FINAL`; seção 4.2, item 8). A página em que um ano começa é a mesma em que termina o ano seguinte, porque ela tem notas dos dois anos.
+
+| Ano | Banco de dados | Notebook | Páginas indicadas pelo pesquisador |
+|---|---|---|---|
+| 2026 | `nota_mre(2026).json` | `Notas_MRE_Lula_III_(2026).ipynb` | `b_start:int=0` a `b_start:int=360` (páginas 1 a 13) |
+| 2025 | `nota_mre(2025).json` | `Notas_MRE_Lula_III_(2025).ipynb` | `b_start:int=360` a `b_start:int=930` (páginas 13 a 32) |
+| 2024 | `nota_mre(2024).json` | `Notas_MRE_Lula_III_(2024).ipynb` | `b_start:int=930` a `b_start:int=1560` (páginas 32 a 53) |
+| 2023 | `nota_mre(2023).json` | `Notas_MRE_Lula_III_(2023).ipynb` | `b_start:int=1560` a `b_start:int=2190` (páginas 53 a 74) |
+
+**Como acrescentar um governo.** Quando o pesquisador mandar, o agente acrescenta **uma linha** nesta tabela, com a data do comando, e não altera as demais. Os nomes seguem o padrão `nota_mre(<ano inicial>-<ano final>).json` e `Notas_MRE_<Governo>_(<ano inicial>-<ano final>).ipynb`, com `<Governo>` sem espaços nem acentos (`Lula_III`, `Bolsonaro`, `Temer`, `Dilma_II`). Na coleta por ano, por comando do pesquisador, `nota_mre(<ano>).json` e `Notas_MRE_<Governo>_(<ano>).ipynb`. Se o pesquisador indicar datas exatas (governo que começa ou termina no meio do ano), elas substituem o ano civil na coluna de datas, e os nomes dos arquivos continuam com os anos.
 
 ### 2.2. Comandos comuns a todos os governos
 
@@ -98,9 +107,10 @@ Um governo, um banco de dados, um notebook. O **espaço amostral** é dado pelos
 | Entrar em cada nota e extrair, nota a nota: **página, título, link, data, hora, número da nota e parágrafos** | Seção 4.3 |
 | Item que não existe na nota → **`(não encontrado)`** | Seção 4.3 |
 | Extrair o conteúdo de cada nota **de maneira integral** | Seção 4.4 |
-| Se o site cair ou der *timeout*, **tentar de novo em looping** até ler a página, e então seguir para a próxima | Seção 4.6 |
-| Abastecer, **à medida que as notas são extraídas**, o banco `nota_mre(AAAA-AAAA).json`, com o espaço amostral no nome | Seções 4.7 e 5 |
-| **Um `.ipynb` por governo**, com a coleta e a **análise prévia do banco** | Seção 6 |
+| Se o site cair ou der *timeout*, **tentar de novo a cada 3 s, em looping**, até ler a página (comando de 2026-12-10); se a nota não carregar em **2 minutos** (comando de 2026-12-11; antes, 1 minuto), seguir para a próxima. A **segunda passagem abre só as notas que não entraram no banco** e as insere nele, sem percorrer de novo a listagem (comando de 2026-12-11) | Seções 4.2 e 4.6 |
+| Mostrar na saída, enquanto a coleta roda, **o que está sendo coletado**: a página da listagem em que a coleta está e, nota a nota, título, link, número, data, hora e parágrafos, como no `MRE_Notas.ipynb`, com aviso quando o site cai ou um item não existe (comando de 2026-12-10) | Seção 4.10 |
+| Abastecer, **à medida que as notas são extraídas**, o banco `nota_mre(AAAA-AAAA).json` (na coleta por ano, `nota_mre(AAAA).json`), com o espaço amostral no nome | Seções 4.7 e 5 |
+| **Um `.ipynb` por governo**, com a coleta e a **análise prévia do banco**; quando o pesquisador divide a coleta por ano, **um `.ipynb` e um banco por ano**, com a mesma estrutura, a mesma extração e a mesma análise prévia, a partir das páginas da listagem indicadas por ele (comando de 2026-12-11) | Seções 2.1, 4.2 (item 8) e 6 |
 | A análise prévia, neste e nos próximos notebooks, é feita **a partir do banco `.json` gravado** (2026-12-04) | Seções 6.2 e 6.3 |
 | A coleta pode ser limitada às primeiras páginas, para teste, por comando (`LIMITE_PAGINAS`); depois, é ampliada no mesmo banco | Seção 4.2 |
 | A passagem pela listagem termina na primeira página em que todas as notas são anteriores ao período (`PARAR_NO_INICIO_DO_PERIODO = True`; comando de 2026-12-04) | Seção 4.2, item 7 |
@@ -115,6 +125,8 @@ Um governo, um banco de dados, um notebook. O **espaço amostral** é dado pelos
 | 2026-12-04 | Lula III | Construir o notebook de extração com base no código do modelo, seguindo esta skill para os parâmetros. Por enquanto, coletar só as **5 primeiras páginas** da listagem (`b_start:int=0` a `b_start:int=120`); se funcionar bem, ampliar por novo comando | `LIMITE_PAGINAS = 5` |
 | 2026-12-04 | Lula III | Informado de que o robots.txt traz `Disallow: /mre/*?`, ordenou a coleta dessas páginas paginadas (comando acima) | `DECISAO_ROBOTS_TXT`, copiada para `coleta.condicoes_de_acesso` |
 | 2026-12-04 | Lula III | Depois do teste, extrair o governo Lula III **inteiro**: a listagem vai até `b_start:int=2190`, onde está a *Nota à Imprensa nº 1 — Concessão de agrément ao Embaixador designado do Chile no Brasil* (02/01/2023, 18h29); fazer as alterações necessárias para que o notebook cubra esse escopo | `LIMITE_PAGINAS = None`; `PARAR_NO_INICIO_DO_PERIODO = True` (seção 4.2, item 7); `DECISAO_ROBOTS_TXT` ampliada com o novo comando |
+| 2026-12-10 | Lula III | Apagar o banco `nota_mre(2023-2026).json` e extrair tudo de novo, com só duas alterações no código e **o resto inalterado**: (1) como o site do MRE cai muito, tentar de novo **a cada 3 s** até a nota carregar e, depois de **1 minuto** na mesma nota sem carregar, ir para a próxima; (2) um bloco de código que mostre, na saída, **o que está sendo coletado** (título, data, número da nota, parágrafos, link da nota e página da listagem), como no `MRE_Notas.ipynb`, informando quando o site cai ou falta um item. A essência continua: extração de todo o conteúdo, dividido nos campos da seção 4.3, e abastecimento do banco JSON. **A execução fica com o pesquisador** | Banco apagado; `ESPERA_REPETICAO = 3` e `LIMITE_POR_NOTA = 60` (seção 4.6); célula 2.7, com `MOSTRAR_COLETA` e `CARACTERES_NA_TELA` (seção 4.10); notebook entregue sem saídas, testado contra o site simulado (Anexo A) |
+| 2026-12-11 | Lula III | (1) Criar um `.ipynb` para cada ano, 2023, 2024, 2025 e 2026, com **a mesma estrutura, a mesma extração e a mesma análise prévia ao final**, cada um criando o banco de dados do seu ano, com as páginas da listagem: 2026 até `b_start:int=360`; 2025 de 360 até `b_start:int=930`; 2024 de 930 até `b_start:int=1560`; 2023 de 1560 até `b_start:int=2190`; (2) se uma nota não carregar, tentar por **120 s**, e não 60 s; se não abrir, fazer uma **segunda passagem apenas para as notas que não entraram no banco**, sem rodar todas as notas de novo, e inseri-las no banco; (3) apagar `nota_mre(2023-2026).json` e entregar os quatro notebooks prontos e funcionais, **deixando o pesquisador rodar as células** | Banco `nota_mre(2023-2026).json` e a sua trava órfã apagados; quatro notebooks `Notas_MRE_Lula_III_(AAAA).ipynb`, com `ANO`, `B_START_INICIAL`, `B_START_FINAL` e conferência da página inicial (seção 4.2, item 8); `LIMITE_POR_NOTA = 120` (seção 4.6); segunda passagem só das notas puladas que não estão no banco (seção 4.2, item 5); notebooks entregues sem saídas, testados contra o site simulado (Anexo A) |
 
 ---
 
@@ -124,7 +136,7 @@ Um governo, um banco de dados, um notebook. O **espaço amostral** é dado pelos
 
 - Página inicial da listagem: `https://www.gov.br/mre/pt-br/canais_atendimento/imprensa/notas-a-imprensa/notas-a-imprensa`.
 - Páginas seguintes: o mesmo endereço com `?b_start:int=N`, em que `N = 0, 30, 60, …` (30 notas por página). A página `k` (1 = primeira) corresponde a `N = 30 × (k − 1)`.
-- As notas aparecem **da mais recente para a mais antiga**. Como o MRE publica notas novas todos os dias, o número de páginas **muda com o tempo** (no modelo, a última página em 10/02/2026 era `b_start:int=6210`). Por isso o número de páginas **nunca é fixado no código**: a passagem termina quando alcança o início do período ou o fim da listagem, ambos detectados (seção 4.2). Em 04/12/2026, a paginação indicava 201 páginas, e a primeira nota do governo Lula III (Nota nº 1, 02/01/2023) estava em `b_start:int=2190` (página 74).
+- As notas aparecem **da mais recente para a mais antiga**. Como o MRE publica notas novas todos os dias, o número de páginas **muda com o tempo** (no modelo, a última página em 10/02/2026 era `b_start:int=6210`). Por isso o número de páginas **nunca é fixado no código**: a passagem termina quando alcança o início do período ou o fim da listagem, ambos detectados (seção 4.2). Em 04/12/2026, a paginação indicava 201 páginas, e a primeira nota do governo Lula III (Nota nº 1, 02/01/2023) estava em `b_start:int=2190` (página 74). Em 11/12/2026, segundo os links indicados pelo pesquisador, as notas de 2026 iam até `b_start:int=360`, as de 2025 de 360 a 930, as de 2024 de 930 a 1560 e as de 2023 de 1560 a 2190 (seção 2.1).
 
 ### 3.2. Estrutura de referência das páginas
 
@@ -182,13 +194,14 @@ O banco reproduz o que o site publica. Fica **PROIBIDO**:
 
 ### 4.2. Percorrer todas as páginas
 
-1. A coleta começa em `b_start:int=0` e avança de 30 em 30, **sem limite fixo no código**, até a primeira página em que todas as notas datadas são anteriores a `DATA_INICIAL` (item 7) ou até o fim da listagem, o que vier antes (salvo o recorte de páginas do item 6, por comando do pesquisador).
+1. A coleta começa em `b_start:int=0` (na coleta por ano, na página inicial do ano, conferida antes da coleta: item 8) e avança de 30 em 30, **sem limite fixo no código**, até a primeira página em que todas as notas datadas são anteriores a `DATA_INICIAL` (item 7) ou até o fim da listagem, o que vier antes (salvo o recorte de páginas do item 6, por comando do pesquisador).
 2. **Fim da listagem:** uma página **lida com sucesso** (com `div#content-core`) e **sem nenhuma nota**. Quando o site mostrar a paginação, o agente confere que a última página indicada por ela foi alcançada.
-3. **Páginas com notas fora do período.** As primeiras páginas da listagem, que só têm notas posteriores ao período (caso dos governos anteriores ao atual), são **todas percorridas**. Depois do período, a passagem lê ainda a primeira página inteira de notas anteriores a ele (item 7). As notas fora do período são contadas no censo por ano, que permite conferir a completude do banco, mas **não são abertas**. Com `PARAR_NO_INICIO_DO_PERIODO = False`, a passagem segue até o fim da listagem, o que conta as notas de todos os anos e confere a ordem cronológica da listagem inteira.
-4. Uma página que não carrega é pedida de novo (seção 4.6). **Nunca se pula** para a página seguinte sem ter lido a atual.
-5. Depois da primeira passagem, uma **segunda passagem de conferência** percorre de novo a listagem, com a mesma regra de parada, e compara os links do período com os do banco. Notas que faltarem são coletadas; notas do banco que não estiverem mais na listagem são **informadas**, e não apagadas. Isso cobre o deslocamento da listagem quando o MRE publica ou retira notas durante a coleta.
-6. **Recorte de páginas por comando.** O pesquisador pode limitar a coleta às N primeiras páginas (`LIMITE_PAGINAS = N`), por exemplo para testar o notebook. Nesse caso, as duas passagens percorrem as mesmas N páginas; o banco fica com `status = "parcial (limite de páginas)"` e `cobertura = "parcial"`; e as verificações da seção 7.1 valem para as páginas percorridas. Para ampliar, aumenta-se o limite (ou `None`, sem limite): a coleta retoma **o mesmo banco**, sem coletar de novo as notas já gravadas, e nenhum arquivo novo é criado. Sem comando, `LIMITE_PAGINAS = None`.
-7. **Parada no início do período** (comando do pesquisador de 2026-12-04). A listagem vai da nota mais recente para a mais antiga e, entre dias diferentes, a ordem é estrita: nas 150 notas da coleta de teste não houve nenhuma inversão de dia (dentro de um mesmo dia, a hora pode sair fora de ordem: 6 casos). Por isso, com `PARAR_NO_INICIO_DO_PERIODO = True` (padrão), a passagem termina **na primeira página em que todas as notas datadas são anteriores a `DATA_INICIAL`**, e o motivo é registrado como `parada = "início do período alcançado"`. Essa página é lida só na listagem (nenhuma nota dela é aberta) e confirma que nenhuma nota do período ficou depois da primeira nota do governo; se a listagem se deslocar durante a coleta, a parada acompanha o deslocamento. Com `False`, a passagem vai até o fim da listagem (item 3).
+3. **Páginas com notas fora do período.** As primeiras páginas da listagem, que só têm notas posteriores ao período (caso dos governos anteriores ao atual), são **todas percorridas**, salvo na coleta por ano, que começa na página inicial do ano, conferida (item 8). Depois do período, a passagem lê ainda a primeira página inteira de notas anteriores a ele (item 7). As notas fora do período são contadas no censo por ano, que permite conferir a completude do banco, mas **não são abertas**. Com `PARAR_NO_INICIO_DO_PERIODO = False`, a passagem segue até o fim da listagem, o que conta as notas de todos os anos e confere a ordem cronológica da listagem inteira.
+4. Uma página da listagem que não carrega é pedida de novo, a cada 3 s, até ser lida (seção 4.6). **Nunca se pula** para a página seguinte da listagem sem ter lido a atual. Só a página de uma **nota** que não carrega em 2 minutos (comando de 2026-12-11; antes, 1 minuto) fica para a segunda passagem (item 5), sem nada gravado no lugar dela.
+5. **Segunda passagem só das notas que não entraram no banco** (comando do pesquisador de 2026-12-11). Depois da primeira passagem, a segunda **não percorre a listagem de novo**: abre só as notas que a primeira pulou por não carregarem em 2 minutos e que não estão no banco, com o mesmo limite e o mesmo acompanhamento na tela (seção 4.10), e as insere no banco com a página e a posição em que estavam na listagem. Se nenhuma nota foi pulada, não há o que buscar. A nota sem data na listagem é decidida pela data da sua página ou, se nem ela tiver data, pelas notas datadas vizinhas na listagem (seção 4.5). A nota que de novo não carregar continua fora do banco: a verificação 2 falha, e o notebook é executado outra vez com `MODO_COLETA = "retomar"`, que percorre a listagem do ano e abre só as notas que faltam. A completude é conferida contra o censo da primeira passagem; as notas do banco que não aparecerem nas páginas percorridas são **informadas**, e não apagadas. O deslocamento da listagem durante a passagem (notas que o MRE publica ou retira enquanto a coleta roda) é tratado na própria passagem: a chave única impede gravar duas vezes a nota empurrada para a página seguinte, e a parada (item 7) acompanha o deslocamento. **Limite:** a nota que sobe de uma página ainda não lida para a última posição de uma página já lida, porque outra foi retirada durante a coleta, não é vista; sem a releitura da listagem, a falta só aparece na numeração por ano da análise prévia (seção 6.3, A.4), que mostra os números que faltam.
+6. **Recorte de páginas por comando.** O pesquisador pode limitar a coleta às N primeiras páginas (`LIMITE_PAGINAS = N`), por exemplo para testar o notebook. Nesse caso, a primeira passagem percorre só N páginas, contadas da página inicial (na coleta por ano, a do ano); o banco fica com `status = "parcial (limite de páginas)"` e `cobertura = "parcial"`; e as verificações da seção 7.1 valem para as páginas percorridas. Para ampliar, aumenta-se o limite (ou `None`, sem limite): a coleta retoma **o mesmo banco**, sem coletar de novo as notas já gravadas, e nenhum arquivo novo é criado. Sem comando, `LIMITE_PAGINAS = None`.
+7. **Parada no início do período** (comando do pesquisador de 2026-12-04). A listagem vai da nota mais recente para a mais antiga, com pequenas inversões entre notas próximas: no banco completo de 04/12/2026 (2.209 notas), 55 pares de notas vizinhas estavam fora de ordem, 10 deles entre dias diferentes, 4 com mais de 24 h de diferença e o maior com 3 dias e 20 h (nas 150 notas da coleta de teste, nenhuma inversão de dia). Por isso, com `PARAR_NO_INICIO_DO_PERIODO = True` (padrão), a passagem termina **na primeira página em que todas as notas datadas são anteriores a `DATA_INICIAL`**, e o motivo é registrado como `parada = "início do período alcançado"`. Essa página é lida só na listagem (nenhuma nota dela é aberta) e confirma que nenhuma nota do período ficou depois da primeira nota do governo; se a listagem se deslocar durante a coleta, a parada acompanha o deslocamento. Com `False`, a passagem vai até o fim da listagem (item 3). Na coleta por ano, a página final indicada pelo pesquisador (`B_START_FINAL`) é só referência: ao fim da primeira passagem, o notebook compara com ela a última página com notas do ano e avisa se a listagem se deslocou.
+8. **Coleta por ano** (comando do pesquisador de 2026-12-11). Cada notebook coleta um ano (`ANO`), a partir das páginas indicadas pelo pesquisador (`B_START_INICIAL` e `B_START_FINAL`; seção 2.1). Como as notas publicadas depois da indicação empurram as demais para as páginas seguintes, e as retiradas as fazem subir, a página inicial é **conferida antes da coleta** (seção 3 do notebook): a página anterior a ela é lida só na listagem, e todas as suas notas datadas têm de ser posteriores a `DATA_FINAL`; se alguma não for, a passagem recua uma página, e a conferência se repete (Anexo A.3). A primeira página da listagem (2026) não precisa de conferência. As páginas anteriores à inicial, que só têm notas de anos posteriores, não são percorridas. A página inicial e o motivo ficam no banco (`pagina_inicial`, `passagens[].inicio_confirmado` e `condicoes_de_acesso.pagina_inicial`). O fim segue a regra do item 7, e não a página indicada. **Um notebook de coleta por vez:** os quatro notebooks não são executados ao mesmo tempo, porque juntos fariam requisições em paralelo ao site (seção 4.6).
 
 ### 4.3. Campos de cada nota e o marcador `(não encontrado)`
 
@@ -209,7 +222,7 @@ O banco reproduz o que o site publica. Fica **PROIBIDO**:
 | `coletada_em` | — | Data e hora da coleta da nota (ISO 8601, horário de Brasília) | Sempre existe |
 
 - O marcador é exatamente **`(não encontrado)`**, com os parênteses, definido uma única vez na configuração (`NAO_ENCONTRADO`).
-- Um campo só recebe o marcador quando a página **foi lida** e o item **de fato não existe** nela. Se a página não carregou, não há marcador: há repetição.
+- Um campo só recebe o marcador quando a página **foi lida** e o item **de fato não existe** nela. Se a página não carregou, não há marcador: há repetição e, para a nota que não carrega em 2 minutos, nova busca na segunda passagem, sem nada gravado no lugar dela.
 - As notas sem número (por exemplo, notas conjuntas com outro ministério) são normais no site: ficam com `numero_nota = "(não encontrado)"` e o rótulo literal, se houver.
 - Toda nota sem parágrafos tem o motivo registrado em `coleta.ocorrencias`: link ausente na listagem, link para arquivo ou para fora do site do MRE, nota indisponível (HTTP 404/410) ou corpo não encontrado na página lida.
 
@@ -229,39 +242,40 @@ O campo `paragrafos` contém **todo o texto do corpo da nota**, na ordem do site
 - Entra a nota cuja data de publicação está entre a data inicial e a data final do governo (seção 2.1), inclusive.
 - Se a listagem não trouxer a data, a nota é aberta para ler o "Publicado em". Se nem a página da nota trouxer a data, a nota **entra** quando as notas datadas imediatamente antes e depois dela na listagem estiverem ambas no período, com `data = "(não encontrado)"` e um registro em `coleta.ocorrencias`; nos demais casos, é registrada em `coleta.ocorrencias` e levada ao pesquisador.
 - **Cobertura:** `"completa"` quando a listagem alcança notas anteriores à data inicial e a coleta terminou depois da data final; `"parcial"` quando a coleta é anterior à data final (ano em curso) ou quando o recorte de páginas (seção 4.2, item 6) não chega à data inicial; `"incompleta"` quando a listagem acaba antes de chegar à data inicial. O texto de `coleta.cobertura_detalhe` diz qual é o caso.
-- **Janela coberta por inteiro:** dias em que todas as notas publicadas estão no banco. Vai do dia seguinte ao da nota mais antiga vista na segunda passagem (esse dia pode continuar na página seguinte) até a véspera da coleta (o dia da coleta ainda pode receber notas); quando a listagem é percorrida até o fim ou passa da data inicial, começa na data inicial. A análise prévia usa essa janela para decidir quais meses e dias entram em médias e comparações (seção 6.3).
+- **Janela coberta por inteiro:** dias em que todas as notas publicadas estão no banco. Vai do dia seguinte ao da nota mais antiga vista na primeira passagem (esse dia pode continuar na página seguinte) até a véspera do fim dessa passagem (o dia da coleta ainda pode receber notas) ou até a data final, o que vier antes; quando a listagem é percorrida até o fim ou passa da data inicial, começa na data inicial. A análise prévia usa essa janela para decidir quais meses e dias entram em médias e comparações (seção 6.3).
 
-### 4.6. Quedas do site e repetição em looping (comando do pesquisador)
+### 4.6. Quedas do site e repetição em looping (comandos do pesquisador de 2026-12-04, 2026-12-10 e 2026-12-11)
 
 O site do MRE cai com frequência. Toda requisição passa por uma única função de acesso, que só devolve a página quando ela foi **de fato lida**, isto é, quando tem a estrutura esperada (`div#content-core` na listagem; o título ou o corpo na nota).
 
 | Situação | Tratamento |
 |---|---|
-| *Timeout*, conexão recusada ou interrompida, HTTP 5xx, HTTP 429 | **Nova tentativa, em looping, sem limite**, com espera crescente: 5, 10, 20, 40, 80, 160 e 300 s, e depois 300 s a cada tentativa. Se o servidor indicar `Retry-After`, espera-se pelo menos esse tempo. Lida a página, a coleta segue para a próxima |
+| *Timeout*, conexão recusada ou interrompida, HTTP 5xx, HTTP 429 | **Nova tentativa a cada 3 s, em looping** (`ESPERA_REPETICAO = 3`; comando de 2026-12-10). Se o servidor indicar `Retry-After`, espera-se pelo menos esse tempo. Na **listagem**, as tentativas seguem sem limite, até a página ser lida. Na página de uma **nota**, nenhuma tentativa começa depois de 2 minutos da primeira (`LIMITE_POR_NOTA = 120`; comando de 2026-12-11; antes, 60 s): a nota é **pulada** nessa passagem, sem nada gravado no lugar dela, com aviso na tela e registro em `passagens[].notas_puladas`, e a coleta segue para a próxima nota depois da mesma pausa de 3 s. A segunda passagem abre de novo só as notas puladas que não estão no banco (seção 4.2, item 5). Lida a página, a coleta segue para a próxima |
+| Nota pulada também na segunda passagem (o site não a carregou em 2 minutos nenhuma das vezes) | A verificação 2 (completude) falha, o banco fica com `status = "em andamento (verificação com falha)"` e o notebook para na seção 5.2, com a instrução de executá-lo de novo com `MODO_COLETA = "retomar"`: a nova execução percorre a listagem do ano e abre só as notas que faltam |
 | HTTP 404 ou 410 na página de uma nota | Mais duas tentativas. Persistindo, a nota é gravada com `paragrafos = ["(não encontrado)"]` e um registro em `coleta.ocorrencias` ("nota indisponível, HTTP 404") |
 | HTTP 403 ou página de desafio anti-robô | Conta como bloqueio. Depois de 5 bloqueios seguidos, a coleta **para**, grava o banco com `status = "interrompida (bloqueio)"` e o agente informa o pesquisador. **Nunca se contorna** (seção 3.3) |
 | Página carregada, mas sem a estrutura esperada (site mudou, página de manutenção) | Mais duas tentativas; persistindo, a coleta **para** e o agente confere e adapta os seletores (seção 3.2) |
 | Interrupção manual (parar o kernel) | O banco é gravado antes de sair; a próxima execução retoma de onde parou (seção 4.7) |
 | Outra execução coletando para o mesmo banco (trava ocupada) ou banco alterado por outra execução durante a coleta | A coleta **para sem gravar nada**, para não sobrescrever o trabalho da outra execução (seção 4.7) |
 
-Regras de cortesia com o servidor: **uma requisição por vez** (sem paralelismo), pausa de 2 s depois de cada página lida, um único cliente HTTP com conexão persistente e *timeouts* explícitos (20 s para conectar, 60 s para ler). Cada tentativa repetida aparece no registro do notebook (`[tentativa 3] ReadTimeout em <url> — nova tentativa em 20 s`) e é somada em `coleta.tentativas_repetidas`.
+Regras de cortesia com o servidor: **uma requisição por vez** (sem paralelismo; na coleta por ano, um notebook de coleta por vez), pausa de 2 s depois de cada página lida, um único cliente HTTP com conexão persistente e *timeouts* explícitos (20 s para conectar, 60 s para ler; na página de uma nota, nunca além do que falta para o limite de 2 minutos). Cada tentativa repetida aparece na saída do notebook (`⚠ [tentativa 3] o site não respondeu (ReadError) em <url> — nova tentativa em 3 s (7 s nesta nota; limite de 120 s)`) e é somada em `coleta.tentativas_repetidas`. Quando o site derruba a conexão (`ReadError`, 21 das 22 falhas da coleta de 2026-12-04), cabem cerca de 33 tentativas nos 2 minutos da nota; quando o site não responde nada, uma tentativa pode durar o *timeout* de leitura inteiro (60 s), e então cabem duas.
 
 ### 4.7. Abastecimento incremental do banco e retomada
 
 - O banco é gravado **à medida que as notas são extraídas**: ao fim de cada página da listagem, ao fim de cada passagem e em qualquer interrupção. Assim, uma queda longa custa no máximo uma página de trabalho.
 - A gravação é **atômica**: o JSON é escrito num arquivo temporário da mesma pasta e só então substitui o anterior (`os.replace`). Uma interrupção no meio da gravação não corrompe o banco.
-- **Uma coleta por vez.** A gravação atômica não impede que duas execuções simultâneas sobrescrevam uma à outra: em 04/12/2026, o notebook do Lula III rodou ao mesmo tempo no editor e pelo agente, e a execução interrompida no editor gravou por cima do banco já concluído. Por isso: (a) a coleta cria a trava `nota_mre(AAAA-AAAA).json.trava` (processo, máquina e horário) antes de ler o banco e só começa se nenhuma outra execução ativa a tiver; a trava é liberada ao fim da coleta e em qualquer interrupção, e uma trava de processo encerrado é descartada; (b) antes de cada gravação, a coleta confere se o banco mudou desde a sua última leitura ou gravação e, se mudou, **para sem gravar**. Enquanto o agente executa um notebook desta pasta, ele não é executado em outro editor, e vice-versa.
+- **Uma coleta por vez.** A gravação atômica não impede que duas execuções simultâneas sobrescrevam uma à outra: em 04/12/2026, o notebook do Lula III rodou ao mesmo tempo no editor e pelo agente, e a execução interrompida no editor gravou por cima do banco já concluído. Por isso: (a) a coleta cria a trava do banco (`nota_mre(AAAA-AAAA).json.trava`; na coleta por ano, `nota_mre(AAAA).json.trava`), com processo, máquina e horário, antes de ler o banco e só começa se nenhuma outra execução ativa a tiver; a trava é liberada ao fim da coleta e em qualquer interrupção, e uma trava de processo encerrado é descartada; (b) antes de cada gravação, a coleta confere se o banco mudou desde a sua última leitura ou gravação e, se mudou, **para sem gravar**. Enquanto o agente executa um notebook desta pasta, ele não é executado em outro editor, e vice-versa.
 - **Chave única:** o `link` da nota (sem barra final; sem link, título + data + hora). Antes de abrir uma nota, o código confere se ela já está no banco; se estiver, não a coleta de novo.
 - **Modos de coleta** (parâmetro `MODO_COLETA`):
 
 | Modo | Quando | O que faz |
 |---|---|---|
 | `"retomar"` (padrão) | Banco inexistente ou com `status` diferente de `"concluída"` (inclusive `"parcial (limite de páginas)"` e `"interrompida"`) | Cria o banco ou continua a coleta de onde parou |
-| `"atualizar"` | Só por comando do pesquisador (por exemplo, completar 2026) | Percorre de novo a listagem (com a regra de parada da seção 4.2) e acrescenta as notas novas do período, sem reescrever as existentes |
+| `"atualizar"` | Só por comando do pesquisador (por exemplo, completar 2026, no notebook de 2026) | Percorre de novo a listagem (com a regra de parada da seção 4.2) e acrescenta as notas novas do período, sem reescrever as existentes |
 | `"não coletar"` | Banco já gravado; para refazer só a análise | **Não acessa o site**; roda só a conferência e a análise prévia do banco gravado, sem alterá-lo |
 
 - Com o banco `"concluída"` e `MODO_COLETA = "retomar"`, a célula de coleta **não altera nada** e avisa. Reextrair notas existentes, apagar ou substituir o banco só por comando do pesquisador.
-- Ao final, as notas ficam na **ordem da listagem** na passagem de conferência (da mais recente para a mais antiga), com `id` sequencial a partir de 1.
+- Ao final, as notas ficam na **ordem da listagem** na primeira passagem (da mais recente para a mais antiga; as incluídas na segunda passagem entram na posição em que estavam), com `id` sequencial a partir de 1.
 
 ### 4.8. Normalizações permitidas
 
@@ -280,16 +294,31 @@ Qualquer outra intervenção é **proibida**: o texto não vai para minúsculas,
 
 | Modelo antigo | Protocolo atual |
 |---|---|
-| Intervalo fixo de páginas (`range(0, 1240, 30)`) | Todas as páginas, até o fim detectado, e recorte pela data de publicação |
-| Sem repetição: uma queda ou *timeout* interrompia a coleta | Repetição em looping com espera crescente; bloqueio detectado e não contornado |
+| Intervalo fixo de páginas (`range(0, 1240, 30)`) | Todas as páginas, até o fim detectado, e recorte pela data de publicação; na coleta por ano, as páginas indicadas pelo pesquisador, com o início conferido e o fim pela data |
+| Sem repetição: uma queda ou *timeout* interrompia a coleta | Repetição em looping a cada 3 s (a nota que não carrega em 2 minutos é buscada de novo na segunda passagem, que abre só as notas que não entraram no banco); bloqueio detectado e não contornado |
 | `except` genérico gravava `""` também quando a página falhava | `(não encontrado)` só para item ausente em página lida; falha de carregamento é repetida |
 | Data e hora pela posição dos ícones (`[0]`, `[1]`) | Data e hora por padrão (`dd/mm/aaaa`, `19h30`), com alternativa na página da nota |
 | Número por troca de duas grafias do rótulo; demais grafias ficavam com o rótulo inteiro | Número pelo primeiro inteiro do rótulo, e rótulo literal guardado |
 | Só elementos `<p>` do corpo: listas, intertítulos e texto solto se perdiam | Todo o texto do corpo, com conferência de integralidade nota a nota |
 | Nova conexão a cada requisição | Um cliente HTTP com conexão persistente e pausa entre requisições |
 | TinyDB (`{"_default": {...}}`), sem metadados | JSON com metadados da coleta, gravação atômica e retomada |
-| Impressão de cada campo de cada nota | Registro enxuto do andamento, por página |
-| Nenhuma conferência de completude | Censo da listagem por ano, segunda passagem e verificações da seção 7.1 |
+| Impressão de cada campo de cada nota | Também mostra cada nota coletada (comando de 2026-12-10), com a página da listagem, os parágrafos numerados, o aviso do que faltou e das quedas do site, e o resumo de cada página (seção 4.10) |
+| Nenhuma conferência de completude | Censo da listagem por ano na primeira passagem, segunda passagem das notas puladas e verificações da seção 7.1 |
+
+### 4.10. Acompanhamento da coleta na tela (comando do pesquisador de 2026-12-10)
+
+Enquanto a coleta roda, a saída das células de coleta (seções 4 e 5 do notebook) mostra o que está sendo coletado, como no `MRE_Notas.ipynb`. As funções ficam numa célula própria (2.7) e só escrevem na tela: o banco não muda.
+
+- **Cabeçalho de cada página da listagem:** a passagem, o número da página e o endereço (`PASSAGEM 1 · ESTAMOS NA PÁGINA 12 DA LISTAGEM (30 notas): …?b_start:int=330`).
+- **Cada nota coletada:** página e posição na listagem, título, link, número da nota (com o rótulo literal), data, hora, número de parágrafos e de palavras, anexos, conferência de integralidade, cada parágrafo numerado (`[1] …`), a linha fina, se houver, e a confirmação `→ Incluída no banco`.
+- **Itens ausentes:** `(não encontrado)`, com o aviso `⚠` e o motivo (rótulo sem número, nota indisponível, corpo não encontrado na página lida etc.).
+- **Quedas do site:** uma linha `⚠` por tentativa repetida, com o tempo já gasto na nota; a nota pulada aparece em destaque (`⚠ NOTA PULADA`), e a lista das puladas é repetida ao fim da passagem.
+- **Notas não abertas:** uma linha para cada nota fora do período ou já gravada no banco.
+- **Resumo de cada página:** a linha da seção 6.2, item 4, com as notas puladas, as tentativas repetidas e o total gravado no banco.
+- **Início e fim do ano** (coleta por ano): a página inicial confirmada e o motivo, com o aviso de recuo, se houver; ao fim da primeira passagem, o resumo dela e a última página com notas do ano, comparada com a indicada pelo pesquisador.
+- **Segunda passagem:** o número de notas a buscar e, para cada uma, `Nota k de N · página P da listagem, nota Q: título (data) — link`, seguida do mesmo bloco de nota coletada; ao fim, quantas foram incluídas e quantas ainda faltam.
+
+Parâmetros: `MOSTRAR_COLETA = True` (com `False`, ficam só o resumo por página, as tentativas repetidas e as notas puladas) e `CARACTERES_NA_TELA = None` (parágrafos inteiros na tela; com N, só os N primeiros caracteres de cada parágrafo, sem nenhum efeito sobre o banco). Com os parágrafos inteiros, a saída de uma coleta completa tem a ordem de grandeza do próprio banco (cerca de 10 milhões de caracteres no Lula III). No VS Code, a saída longa é vista com *View as a scrollable element* ou com a opção `notebook.output.scrolling`.
 
 ---
 
@@ -303,34 +332,38 @@ Arquivo `nota_mre(AAAA-AAAA).json`, nesta pasta, em **UTF-8**, sem escapar carac
     "fonte": "Ministério das Relações Exteriores (MRE) — Notas à Imprensa",
     "url_listagem": "https://www.gov.br/mre/pt-br/canais_atendimento/imprensa/notas-a-imprensa/notas-a-imprensa",
     "governo": "Lula III",
-    "espaco_amostral": "2023-2026",
-    "data_inicial": "2023-01-01",
-    "data_final": "2026-12-31",
+    "espaco_amostral": "2025",
+    "data_inicial": "2025-01-01",
+    "data_final": "2025-12-31",
     "skill": "skill_extração",
-    "skill_versao": "1.2",
-    "notebook": "Notas_MRE_Lula_III_(2023-2026).ipynb",
+    "skill_versao": "1.4",
+    "notebook": "Notas_MRE_Lula_III_(2025).ipynb",
     "marcador_ausencia": "(não encontrado)",
-    "status": "parcial (limite de páginas)",
-    "cobertura": "parcial",
-    "cobertura_detalhe": "Coleta limitada às 5 primeiras páginas da listagem, por comando do pesquisador; …",
-    "inicio": "2026-12-04T10:15:00-03:00",
-    "ultima_gravacao": "2026-12-04T10:47:12-03:00",
-    "fim": "2026-12-04T10:47:12-03:00",
+    "status": "concluída",
+    "cobertura": "completa",
+    "cobertura_detalhe": "Todo o período foi coberto; as páginas percorridas (13 a 33) trazem notas publicadas de …",
+    "inicio": "2026-12-11T10:15:00-03:00",
+    "ultima_gravacao": "2026-12-11T10:47:12-03:00",
+    "fim": "2026-12-11T10:47:12-03:00",
     "execucoes": 1,
     "condicoes_de_acesso": {
-      "verificadas_em": "2026-12-04T10:14:30-03:00",
+      "verificadas_em": "2026-12-11T10:14:30-03:00",
       "user_agent": "Mozilla/5.0 (compatible; pesquisa academica IC-FAPESP 2026/04597-1; Notas a Imprensa do MRE)",
       "decisao_robots_txt": "Texto da decisão do pesquisador, com data",
       "robots_txt": "Disallow: /mre/*? (abrange a paginação da listagem)",
       "sitemap": "HTTP 403",
-      "desafio_anti_robo": "não detectado (a listagem foi lida)"
+      "desafio_anti_robo": "não detectado (a listagem foi lida)",
+      "pagina_inicial": "página 13 (b_start:int=360): a página anterior (12) não tem notas de 2025: …"
     },
     "itens_por_pagina": 30,
-    "limite_de_paginas": 5,
+    "limite_de_paginas": null,
+    "paginas_indicadas": {"b_start_inicial": 360, "b_start_final": 930},
+    "pagina_inicial": 13,
+    "ultima_pagina_lida": 33,
     "paginas_na_listagem": 0,
     "paginas_percorridas": 0,
     "notas_na_listagem": 0,
-    "notas_na_listagem_por_ano": {"2026": 0, "2025": 0},
+    "notas_na_listagem_por_ano": {"2026": 0, "2025": 0, "2024": 0},
     "notas_do_periodo_na_listagem": 0,
     "notas_extraidas": 0,
     "nota_mais_recente": "dd/mm/aaaa",
@@ -343,12 +376,20 @@ Arquivo `nota_mre(AAAA-AAAA).json`, nesta pasta, em **UTF-8**, sem escapar carac
     "tentativas_repetidas": 0,
     "bloqueios": 0,
     "passagens": [
-      {"execucao": 1, "passagem": 2, "inicio": "…", "fim": "…", "limite_de_paginas": 5,
-       "parar_no_inicio_do_periodo": true, "paginas_percorridas": 5,
-       "parada": "limite de páginas", "paginas_na_listagem": 0, "notas_vistas": 0, "notas_vistas_por_ano": {},
-       "notas_do_periodo_vistas": 0, "notas_do_periodo_vistas_por_ano": {}, "notas_do_periodo_no_banco_por_ano": {},
-       "notas_novas": 0, "data_mais_recente_vista": "dd/mm/aaaa", "data_mais_antiga_vista": "dd/mm/aaaa",
-       "ausentes_do_banco": [], "notas_do_banco_nao_vistas": {"dentro_da_janela": 0, "fora_da_janela": 0}}
+      {"execucao": 1, "passagem": 1, "inicio": "…", "fim": "…", "limite_de_paginas": null,
+       "parar_no_inicio_do_periodo": true, "pagina_inicial": 13,
+       "inicio_confirmado": "a página anterior (12) não tem notas de 2025: …", "pagina_final": 33,
+       "paginas_percorridas": 21, "parada": "início do período alcançado", "paginas_na_listagem": 0,
+       "notas_puladas": [], "notas_vistas": 0, "notas_vistas_por_ano": {}, "notas_do_periodo_vistas": 0,
+       "notas_do_periodo_vistas_por_ano": {}, "notas_do_periodo_no_banco_por_ano": {}, "notas_novas": 0,
+       "data_mais_recente_vista": "dd/mm/aaaa", "data_mais_antiga_vista": "dd/mm/aaaa",
+       "ausentes_do_banco": [], "ultima_pagina_com_notas_do_periodo": 32},
+      {"execucao": 1, "passagem": 2,
+       "tipo": "só as notas que não entraram no banco na primeira passagem; a listagem não é percorrida",
+       "inicio": "…", "fim": "…", "notas_a_buscar": 0, "notas_incluidas": 0, "notas_puladas": [],
+       "notas_do_periodo_vistas": 0, "notas_do_periodo_vistas_por_ano": {},
+       "notas_do_periodo_no_banco_por_ano": {}, "ausentes_do_banco": [],
+       "notas_do_banco_nao_vistas": {"dentro_da_janela": 0, "fora_da_janela": 0}}
     ],
     "verificacoes": {"1. Todas as páginas percorridas": true, "2. Completude": true},
     "ocorrencias": [
@@ -358,19 +399,19 @@ Arquivo `nota_mre(AAAA-AAAA).json`, nesta pasta, em **UTF-8**, sem escapar carac
   "notas": [
     {
       "id": 1,
-      "pagina": 1,
-      "url_pagina": "https://www.gov.br/mre/pt-br/canais_atendimento/imprensa/notas-a-imprensa/notas-a-imprensa?b_start:int=0",
+      "pagina": 13,
+      "url_pagina": "https://www.gov.br/mre/pt-br/canais_atendimento/imprensa/notas-a-imprensa/notas-a-imprensa?b_start:int=360",
       "posicao": 1,
       "titulo": "Título literal da nota",
       "link": "https://www.gov.br/mre/pt-br/canais_atendimento/imprensa/notas-a-imprensa/identificador-da-nota",
-      "data": "15/06/2026",
+      "data": "15/06/2025",
       "hora": "19h30",
       "rotulo_numero": "NOTA À IMPRENSA Nº 199",
       "numero_nota": "199",
       "paragrafos": ["Primeiro parágrafo, integral.", "Segundo parágrafo, integral."],
       "anexos": 0,
       "campos_nao_encontrados": [],
-      "coletada_em": "2026-12-04T10:15:09-03:00"
+      "coletada_em": "2026-12-11T10:15:09-03:00"
     }
   ]
 }
@@ -380,16 +421,17 @@ Arquivo `nota_mre(AAAA-AAAA).json`, nesta pasta, em **UTF-8**, sem escapar carac
 
 **Regras do banco**
 
-- `status`: `"em andamento"`, `"em andamento (verificação com falha)"`, `"interrompida (bloqueio)"`, `"interrompida (estrutura)"`, `"parcial (limite de páginas)"` ou `"concluída"`. Só fica `"parcial (limite de páginas)"` (a segunda passagem parou pelo limite de páginas) ou `"concluída"` (parou no início do período ou no fim da listagem) depois das duas passagens e de todas as verificações da seção 7.1.
+- `status`: `"em andamento"`, `"em andamento (verificação com falha)"`, `"interrompida (bloqueio)"`, `"interrompida (estrutura)"`, `"parcial (limite de páginas)"` ou `"concluída"`. Só fica `"parcial (limite de páginas)"` (a primeira passagem parou pelo limite de páginas) ou `"concluída"` (parou no início do período ou no fim da listagem) depois das duas passagens e de todas as verificações da seção 7.1.
 - `cobertura`: `"completa"`, `"parcial"` ou `"incompleta"`, e `cobertura_detalhe` explica o caso (seção 4.5).
 - `skill_versao`: versão desta skill seguida na última execução da coleta (`VERSAO_SKILL`), atualizada a cada execução.
-- `notas_na_listagem_por_ano`: censo, pela data mostrada, de todas as notas das páginas percorridas na última passagem, de todos os anos (de toda a listagem só quando a passagem vai até o fim dela: `PARAR_NO_INICIO_DO_PERIODO = False` e `limite_de_paginas = null`); permite conferir a completude do período e situar o governo no conjunto.
-- `passagens`: resumo de cada passagem concluída, com a execução, as páginas percorridas, o motivo da parada (`"limite de páginas"`, `"início do período alcançado"` ou `"fim da listagem"`), o censo por ano, as datas extremas vistas e a conferência das notas do período com o banco. As verificações da seção 7.1 são feitas a partir dele.
+- `paginas_indicadas`, `pagina_inicial` e `ultima_pagina_lida` (coleta por ano): as páginas indicadas pelo pesquisador (`b_start:int`), a página em que a primeira passagem começou, depois da conferência da seção 4.2, item 8, e a última página da listagem lida.
+- `notas_na_listagem_por_ano`: censo, pela data mostrada, de todas as notas das páginas percorridas na primeira passagem da última execução, de todos os anos (de toda a listagem só quando a passagem vai até o fim dela: `PARAR_NO_INICIO_DO_PERIODO = False` e `limite_de_paginas = null`); permite conferir a completude do período e situar o governo no conjunto.
+- `passagens`: resumo de cada passagem concluída. A **primeira** (`passagem = 1`) registra a execução, a página inicial e o motivo (`inicio_confirmado`), as páginas percorridas, a última página lida e a última com notas do período, o motivo da parada (`"limite de páginas"`, `"início do período alcançado"` ou `"fim da listagem"`), o censo por ano, as datas extremas vistas, a conferência das notas do período com o banco e as notas puladas por não carregarem em 2 minutos (`notas_puladas`, com chave, link, título, data, hora, rótulo, página, posição, detalhe e, se a nota não tem data, as datas das notas vizinhas; seção 4.6). A **segunda** (`passagem = 2`) registra as notas a buscar, as incluídas, as que de novo não carregaram e a conferência final das notas do período com o banco, por ano (`ausentes_do_banco`, `notas_do_banco_nao_vistas`). As verificações da seção 7.1 são feitas a partir delas.
 - `alternativas_usadas`: quantas vezes um campo veio da página da nota, e não da listagem (seção 4.3), e quantas vezes o corpo veio do seletor alternativo.
 - `verificacoes`: resultado de cada verificação da seção 7.1 na última execução.
 - `ocorrencias`: só os eventos que afetam o conteúdo (nota sem parágrafos e o motivo, nota incluída por posição, nota que saiu da listagem, nota com linha fina e o seu texto, interrupção). As tentativas repetidas e os bloqueios são apenas somados.
 - Os contadores do bloco `coleta` devem corresponder exatamente ao conteúdo de `notas`.
-- **Um único banco por governo.** Não se criam `_v2`, `_v3`. Se o banco existir, o agente não o substitui por conta própria.
+- **Um único banco por governo** (ou por ano, na coleta por ano). Não se criam `_v2`, `_v3`. Se o banco existir, o agente não o substitui por conta própria.
 
 ---
 
@@ -397,18 +439,18 @@ Arquivo `nota_mre(AAAA-AAAA).json`, nesta pasta, em **UTF-8**, sem escapar carac
 
 ### 6.1. Nome e princípio
 
-Um notebook por governo, nesta pasta, com o nome da seção 2.1 (`Notas_MRE_<Governo>_(<AAAA>-<AAAA>).ipynb`). **O código é o mesmo em todos os notebooks**; muda apenas a configuração. Em português, com textos em linguagem acadêmica, objetivos e claros. O notebook do Lula III (2023–2026) é o modelo dos próximos.
+Um notebook por governo, nesta pasta, com o nome da seção 2.1 (`Notas_MRE_<Governo>_(<AAAA>-<AAAA>).ipynb`), ou um por ano, quando o pesquisador divide a coleta por ano (`Notas_MRE_<Governo>_(<AAAA>).ipynb`). **O código é o mesmo em todos os notebooks**; muda apenas a configuração: nos quatro notebooks do Lula III por ano, só `ANO`, `B_START_INICIAL`, `B_START_FINAL` e o texto de `DECISAO_ROBOTS_TXT` (célula 1.1), além dos textos que citam o ano. Em português, com textos em linguagem acadêmica, objetivos e claros. Os notebooks do Lula III por ano (2026-12-11) são o modelo dos próximos; o notebook `Notas_MRE_Lula_III_(2023-2026).ipynb` fica na pasta, sem alteração, como registro da coleta do governo inteiro.
 
 ### 6.2. Estrutura obrigatória
 
 0. **Apresentação** (Markdown): título, projeto e processo FAPESP, governo e espaço amostral, fonte, vínculo com esta skill, e um resumo do método em tabela (coleta, campos, marcador de ausência, repetição em looping, conferências, análise prévia).
 1. **Configuração**, em duas células comentadas; nenhum parâmetro fica espalhado pelo código:
-   - **1.1 Parâmetros da coleta:** `GOVERNO`, `ANO_INICIAL`, `ANO_FINAL`, `DATA_INICIAL`, `DATA_FINAL`, `ARQUIVO_JSON = f"nota_mre({ANO_INICIAL}-{ANO_FINAL}).json"`, `VERSAO_SKILL` (versão desta skill seguida pelo notebook), `URL_LISTAGEM`, `ITENS_POR_PAGINA = 30`, `LIMITE_PAGINAS = None` (ou N, por comando), `PARAR_NO_INICIO_DO_PERIODO = True`, `NAO_ENCONTRADO = "(não encontrado)"`, `MODO_COLETA = "retomar"`, `DECISAO_ROBOTS_TXT`, `USER_AGENT`, `PAUSA_ENTRE_REQUISICOES = 2.0`, `TIMEOUT_CONEXAO = 20`, `TIMEOUT_LEITURA = 60`, `ESPERAS_REPETICAO = [5, 10, 20, 40, 80, 160, 300]`, `LIMITE_BLOQUEIOS_SEGUIDOS = 5`, `TENTATIVAS_INDISPONIVEL = 3`, `TENTATIVAS_ESTRUTURA = 3`, `MARCAS_DESAFIO`, `SELETORES` (dicionário da seção 3.2).
+   - **1.1 Parâmetros da coleta:** `GOVERNO`, `ANO_INICIAL`, `ANO_FINAL`, `DATA_INICIAL`, `DATA_FINAL`, `ARQUIVO_JSON = f"nota_mre({ANO_INICIAL}-{ANO_FINAL}).json"` (na coleta por ano: `ANO`, `ARQUIVO_JSON = f"nota_mre({ANO}).json"`, `NOTEBOOK`, `B_START_INICIAL` e `B_START_FINAL`), `VERSAO_SKILL` (versão desta skill seguida pelo notebook), `URL_LISTAGEM`, `ITENS_POR_PAGINA = 30`, `LIMITE_PAGINAS = None` (ou N, por comando), `PARAR_NO_INICIO_DO_PERIODO = True`, `NAO_ENCONTRADO = "(não encontrado)"`, `MODO_COLETA = "retomar"`, `DECISAO_ROBOTS_TXT`, `USER_AGENT`, `PAUSA_ENTRE_REQUISICOES = 2.0`, `TIMEOUT_CONEXAO = 20`, `TIMEOUT_LEITURA = 60`, `ESPERA_REPETICAO = 3`, `LIMITE_POR_NOTA = 120`, `LIMITE_BLOQUEIOS_SEGUIDOS = 5`, `TENTATIVAS_INDISPONIVEL = 3`, `TENTATIVAS_ESTRUTURA = 3`, `MARCAS_DESAFIO`, `MOSTRAR_COLETA = True`, `CARACTERES_NA_TELA = None`, `SELETORES` (dicionário da seção 3.2).
    - **1.2 Parâmetros e dicionários da análise prévia:** `TOP_N = 15`, `TOP_PALAVRAS = 20`, `TAMANHO_AMOSTRA = 5`, `SEMENTE_AMOSTRA = 42`, `SALVAR_FIGURAS = False`, `PASTA_FIGURAS`, e os dicionários `PAISES` (com região e categoria), `BRASIL`, `EXPRESSOES_MASCARADAS`, `NOMES_NAO_CONTADOS`, `BLOCOS` (com tipo), `TERMOS_DE_INTERESSE`, `STOPWORDS_TITULOS` e `PALAVRAS_DE_DATA`.
-2. **Ambiente e funções:** restrição de pasta (o notebook só roda de dentro desta pasta), bibliotecas (`httpx`, `beautifulsoup4` com `lxml`, `pandas`, `numpy`, `matplotlib`), estilo das figuras, função de acesso com repetição, conferência do robots.txt, leitura da listagem, leitura da nota, extração e conferência dos parágrafos, gravação atômica, passagem pela listagem e verificações da seção 7.1. Funções curtas, comentadas, idênticas em todos os notebooks.
-3. **Condições de acesso e estrutura do site:** conferência do robots.txt com curingas (seção 3.3), checagem de `DECISAO_ROBOTS_TXT`, leitura da primeira página da listagem e da primeira nota, com os campos extraídos exibidos lado a lado com o trecho do HTML. Se algo falhar, **a coleta não começa**.
-4. **Coleta:** primeira passagem pelas páginas da seção 4.2, com uma linha de registro por página (`Passagem 1 · página 12 · 30 notas de 03/05/2026 a 17/04/2026 · 30 no período · 30 novas · 0 com campo ausente`) e gravação ao fim de cada página.
-5. **Segunda passagem e conferência da coleta:** as verificações da seção 7.1, feitas sobre o banco **relido do disco** e exibidas em tabela, e uma **amostra aleatória de 5 notas** (semente fixa) com título, data, número, primeiro e último parágrafo e link, para conferência manual do pesquisador no site.
+2. **Ambiente e funções:** restrição de pasta (o notebook só roda de dentro desta pasta), bibliotecas (`httpx`, `beautifulsoup4` com `lxml`, `pandas`, `numpy`, `matplotlib`), estilo das figuras, função de acesso com repetição, conferência do robots.txt, leitura da listagem, leitura da nota, extração e conferência dos parágrafos, gravação atômica, conferência da página inicial (coleta por ano), primeira passagem pela listagem, segunda passagem (só as notas que não entraram no banco), verificações da seção 7.1 e acompanhamento da coleta na tela (célula 2.7, seção 4.10). Funções curtas, comentadas, idênticas em todos os notebooks.
+3. **Condições de acesso e estrutura do site:** conferência do robots.txt com curingas (seção 3.3), checagem de `DECISAO_ROBOTS_TXT`, leitura da primeira página da listagem e da primeira nota (na coleta por ano, conferência da página inicial do ano, seção 4.2, item 8, e leitura dessa página e da primeira nota do ano que está nela), com os campos extraídos exibidos lado a lado com o trecho do HTML. Se algo falhar, **a coleta não começa**.
+4. **Coleta:** primeira passagem pelas páginas da seção 4.2, com o acompanhamento nota a nota da seção 4.10, uma linha de resumo por página (`Passagem 1 · página 12 · 30 notas de 03/05/2026 a 17/04/2026 · 30 no período · 30 novas · 0 com campo ausente · 0 tentativas repetidas até aqui · banco gravado com 360 notas`) e gravação ao fim de cada página; na coleta por ano, ao fim, a última página com notas do ano comparada com a indicada pelo pesquisador.
+5. **Segunda passagem e conferência da coleta:** a segunda passagem, que abre só as notas que não entraram no banco (seção 4.2, item 5); as verificações da seção 7.1, feitas sobre o banco **relido do disco** e exibidas em tabela, e uma **amostra aleatória de 5 notas** (semente fixa) com título, data, número, primeiro e último parágrafo e link, para conferência manual do pesquisador no site.
 6. **Análise prévia do banco** (seção 6.3), feita **exclusivamente a partir do arquivo JSON gravado**: a primeira célula da seção relê o arquivo do disco e mostra o nome, o tamanho, o SHA-256, o status e a cobertura do banco analisado. Nenhuma célula da análise usa variáveis da coleta, o site ou outra fonte; com `MODO_COLETA = "não coletar"`, o notebook refaz a análise sem acessar o site e sem alterar o banco.
 7. **Síntese:** tabela final com os números principais do banco e da análise prévia.
 
@@ -416,7 +458,7 @@ Um notebook por governo, nesta pasta, com o nome da seção 2.1 (`Notas_MRE_<Gov
 
 Regras gerais:
 
-- **Fonte única: o banco `.json` gravado.** A análise prévia, neste e em todos os notebooks desta pasta, parte só do arquivo `nota_mre(AAAA-AAAA).json` relido do disco (comando do pesquisador de 2026-12-04). Cada número da análise corresponde, portanto, ao arquivo identificado pelo SHA-256 exibido no início da seção.
+- **Fonte única: o banco `.json` gravado.** A análise prévia, neste e em todos os notebooks desta pasta, parte só do arquivo do banco (`nota_mre(AAAA-AAAA).json` ou, na coleta por ano, `nota_mre(AAAA).json`) relido do disco (comando do pesquisador de 2026-12-04). Cada número da análise corresponde, portanto, ao arquivo identificado pelo SHA-256 exibido no início da seção.
 - O marcador `(não encontrado)` vira valor ausente na análise, e cada tabela informa quantas notas ficaram fora por ausência do campo que ela usa.
 - A unidade de contagem é a **nota**. "Notas que citam X" conta cada nota uma vez, por mais que o nome se repita nela. Toda porcentagem diz qual é o denominador.
 - **Só os meses e os dias cobertos por inteiro** (janela da seção 4.5) entram em médias mensais, rankings de meses, distribuição por mês do ano e porcentagem de dias com nota. Os meses cortados pela janela aparecem destacados nas figuras. **Anos incompletos** são identificados nas tabelas.
@@ -480,13 +522,13 @@ Conteúdo mínimo:
 - Padrão acadêmico: **título** que diga do que se trata e **subtítulo** que explique o que é medido e o critério; sem nota de base ou de método dentro da imagem (isso vai para o subtítulo ou para o texto); fontes de pelo menos 9 pt; largura de impressão (cerca de 25 cm); paleta segura para daltonismo, sem rosa; em gráficos de pontos, só círculos; eixos com rótulos e unidades.
 - Quando valores extremos tornam uma figura ilegível (por exemplo, uma declaração de cúpula com milhares de palavras no histograma de extensão), a figura mostra os casos até o percentil 95 e diz no subtítulo quantos ficaram fora e entre que valores; as estatísticas e as tabelas usam todos os casos.
 - Nas tabelas, o texto é sempre exibido como texto (HTML escapado), inclusive os trechos de HTML da verificação da estrutura.
-- Por padrão, as figuras **só são exibidas** no notebook (`SALVAR_FIGURAS = False`). Gravação só por comando do pesquisador, em `resultados/<Governo>_(<AAAA>-<AAAA>)/`, em PNG (300 dpi) e PDF, sem sobrescrever resultados anteriores.
+- Por padrão, as figuras **só são exibidas** no notebook (`SALVAR_FIGURAS = False`). Gravação só por comando do pesquisador, em `resultados/<Governo>_(<AAAA>-<AAAA>)/` (na coleta por ano, `resultados/<Governo>_(<AAAA>)/`), em PNG (300 dpi) e PDF, sem sobrescrever resultados anteriores.
 
 ### 6.5. Execução
 
-- O agente cria o notebook e o **executa por inteiro**: coleta, conferência e análise prévia. A coleta pode levar horas; ela roda em segundo plano, e o agente acompanha o registro e dá ao pesquisador atualizações curtas do andamento.
-- O notebook é entregue **executado, com as saídas**. O registro da coleta fica enxuto (uma linha por página e uma por tentativa repetida), para o arquivo não crescer sem necessidade.
-- **Uma execução por vez** (seção 4.7): o agente avisa o pesquisador quando vai executar a coleta, e o notebook não deve ser executado ao mesmo tempo em outro editor. Depois que o agente grava o notebook executado, o pesquisador o recarrega do disco antes de salvar qualquer coisa no editor, para não gravar por cima a versão antiga.
+- O agente cria o notebook e o **executa por inteiro**: coleta, conferência e análise prévia. A coleta pode levar horas; ela roda em segundo plano, e o agente acompanha o registro e dá ao pesquisador atualizações curtas do andamento. **Exceção por comando:** quando o pesquisador decide executar ele mesmo a coleta (Lula III, 2026-12-10 e 2026-12-11), o agente não acessa o site e entrega o notebook sem saídas, testado contra o site simulado (Anexo A).
+- O notebook é entregue **executado, com as saídas** (salvo a exceção acima). A saída da coleta mostra cada nota coletada (seção 4.10); se o arquivo ficar pesado, `CARACTERES_NA_TELA` encurta o texto na tela, sem mudar o banco.
+- **Uma execução por vez** (seção 4.7) e, na coleta por ano, **um notebook de coleta por vez** (seção 4.2, item 8): o agente avisa o pesquisador quando vai executar a coleta, e o notebook não deve ser executado ao mesmo tempo em outro editor. Depois que o agente grava o notebook executado, o pesquisador o recarrega do disco antes de salvar qualquer coisa no editor, para não gravar por cima a versão antiga.
 - Mudanças pedidas depois em tabelas ou figuras viram **seções novas** acrescentadas ao notebook (ou logo abaixo da figura, se o pesquisador pedir assim), sem alterar as existentes.
 
 ---
@@ -495,8 +537,8 @@ Conteúdo mínimo:
 
 ### 7.1. Verificação obrigatória antes da entrega
 
-1. **Todas as páginas percorridas:** nas duas passagens, da primeira página até a primeira página inteira de notas anteriores ao período (ou até a página vazia que marca o fim da listagem, ou até `LIMITE_PAGINAS`, quando houver recorte por comando), sem nenhuma pulada.
-2. **Completude:** toda nota do período encontrada na listagem, nas duas passagens, está no banco; por ano, o número de notas da listagem é igual ao do banco.
+1. **Todas as páginas percorridas:** na primeira passagem, da página inicial (a primeira da listagem ou, na coleta por ano, a página inicial conferida; seção 4.2, item 8) até a primeira página inteira de notas anteriores ao período (ou até a página vazia que marca o fim da listagem, ou até `LIMITE_PAGINAS`, quando houver recorte por comando), sem nenhuma pulada.
+2. **Completude:** toda nota do período encontrada na listagem na primeira passagem está no banco, inclusive as puladas por não carregarem em 2 minutos (a nota pulada na primeira passagem e incluída na segunda não falta); por ano, o número de notas da listagem é igual ao do banco. Se faltar nota pulada, o notebook é executado de novo com `MODO_COLETA = "retomar"`, que busca só as notas que faltam.
 3. **Integralidade:** a conferência da seção 4.4 passou em 100% das notas com corpo.
 4. **Ausências legítimas:** nenhum `(não encontrado)` decorre de falha de carregamento; as ausências por campo batem com `coleta.campos_nao_encontrados`; nenhum campo de texto vazio (`""`).
 5. **Unicidade:** nenhum link repetido; pares (ano, número) repetidos listados, sem apagar nada.
@@ -509,7 +551,7 @@ Se uma verificação falhar, o agente corrige antes de entregar. Se não consegu
 
 ### 7.2. Entregáveis e mensagem final (sem relatório)
 
-São gravados **apenas** o banco `nota_mre(AAAA-AAAA).json` e o notebook do governo. Não há relatório em Markdown, CSV ou qualquer outro formato. No lugar dele, o agente escreve na conversa uma mensagem **curta**, com:
+São gravados **apenas** o banco (`nota_mre(AAAA-AAAA).json` ou, na coleta por ano, `nota_mre(AAAA).json`) e o notebook correspondente. Não há relatório em Markdown, CSV ou qualquer outro formato. No lugar dele, o agente escreve na conversa uma mensagem **curta**, com:
 
 - os arquivos gravados, o período, a cobertura e os totais (páginas percorridas, notas na listagem, notas do período, notas extraídas);
 - as ausências por campo e as ocorrências (notas indisponíveis, incluídas por posição, que saíram da listagem);
@@ -524,12 +566,12 @@ São gravados **apenas** o banco `nota_mre(AAAA-AAAA).json` e o notebook do gove
 1. **Primazia do pesquisador:** os comandos dele são a decisão final e são obedecidos em última instância.
 2. **Todas as páginas, todas as notas:** a listagem é percorrida por inteiro, e toda nota do período é aberta e extraída.
 3. **Integralidade e literalidade:** o conteúdo de cada nota é integral e idêntico ao do site, com apenas as normalizações da seção 4.8.
-4. **Ausência não é falha:** `(não encontrado)` registra só o que de fato não existe na nota; falha de carregamento é repetida em looping até a página ser lida.
+4. **Ausência não é falha:** `(não encontrado)` registra só o que de fato não existe na nota; falha de carregamento é repetida a cada 3 s, em looping, até a página ser lida, e a nota que não carrega em 2 minutos é buscada de novo na segunda passagem, que abre só as notas que não entraram no banco, sem nada gravado no lugar dela.
 5. **Sem inferência:** nenhum número, data ou título é deduzido, estimado ou completado.
 6. **Fonte única:** só o site do MRE. Nada vem de outras fontes sem comando do pesquisador.
-7. **Acesso responsável:** uma requisição por vez, com pausa e identificação honesta; bloqueios nunca são contornados; o robots.txt é informado ao pesquisador, que decide.
+7. **Acesso responsável:** uma requisição por vez (na coleta por ano, um notebook de coleta por vez), com pausa e identificação honesta; bloqueios nunca são contornados; o robots.txt é informado ao pesquisador, que decide.
 8. **Neutralidade:** nenhuma nota é incluída ou excluída por tema ou relevância presumida; o critério é só a data de publicação.
-9. **Um banco por governo:** substituição, reextração ou atualização só por comando do pesquisador.
+9. **Um banco por governo** (ou por ano, por comando): substituição, reextração ou atualização só por comando do pesquisador.
 10. **Transparência:** toda escolha fica no código e no texto do notebook, e toda limitação é informada.
 11. **Preservação do material existente:** o modelo antigo e o seu banco, em `notebooks/MRE/`, não são alterados.
 
@@ -539,7 +581,7 @@ São gravados **apenas** o banco `nota_mre(AAAA-AAAA).json` e o notebook do gove
 
 ## Anexo A — Código de referência
 
-Testado em 2026-12-04 com HTML sintético e com um servidor simulado (quedas seguidas, HTTP 503 com `Retry-After`, HTTP 404, desafio anti-robô e página fora do padrão). No mesmo dia, o notebook do Lula III foi executado por inteiro contra um site simulado com a estrutura da seção 3.2, em seis cenários: coleta com limite de páginas; nota nova publicada entre as passagens; listagem percorrida até o fim; bloqueio no início e no meio da coleta; retomada do mesmo banco depois da interrupção; e `MODO_COLETA = "não coletar"` (nenhuma requisição ao site e banco intacto). O notebook usa este código, ajustando apenas o que a verificação da estrutura exigir.
+Testado em 2026-12-04 com HTML sintético e com um servidor simulado (quedas seguidas, HTTP 503 com `Retry-After`, HTTP 404, desafio anti-robô e página fora do padrão). No mesmo dia, o notebook do Lula III foi executado por inteiro contra um site simulado com a estrutura da seção 3.2, em seis cenários: coleta com limite de páginas; nota nova publicada entre as passagens; listagem percorrida até o fim; bloqueio no início e no meio da coleta; retomada do mesmo banco depois da interrupção; e `MODO_COLETA = "não coletar"` (nenhuma requisição ao site e banco intacto). Em 2026-12-10, depois das alterações da versão 1.3, o notebook foi executado de novo contra o site simulado, com **relógio virtual** (as esperas contam o tempo sem demorar): notas que caem por mais de 1 minuto na primeira passagem e são coletadas na segunda (inclusive uma nota sem data na listagem e uma em que o site não responde e a tentativa dura o *timeout* inteiro); nota que nunca carrega (verificação 2 com falha, notebook parado na seção 5.2 e nova execução com `"retomar"` que busca só a nota que faltava e conclui o banco); página da listagem fora do ar por mais de 1 minuto (não é pulada); e os cenários anteriores, com os mesmos resultados. O banco real de 2026-12-04 (2.209 notas) passou nas 9 verificações com o código novo, sem acesso ao site. Em 2026-12-11, depois das alterações da versão 1.4, os quatro notebooks por ano foram executados contra um site simulado montado com o banco real de 2026-12-04 (texto real das 2.209 notas, mais 40 notas sintéticas de 2022), com relógio virtual. Coleta normal: 2026, 375 notas (páginas 1 a 14; cobertura parcial, por ser o ano em curso); 2025, 575 (páginas 13 a 33); 2024, 632 (32 a 54); 2023, 627 (53 a 75); ao todo, 2.209, com as 9 verificações OK em cada ano. Cenários de falha: notas que não carregam em 2 minutos na primeira passagem e são incluídas na segunda (com a conexão derrubada, com o site sem resposta, sem data na listagem e sem data nem na página, esta incluída pela posição), mais uma nota com HTTP 404; nota que nunca carrega (verificação 2 com falha, notebook parado na seção 5.2 e nova execução com `"retomar"`, que abre só a nota que faltava e conclui o banco); notas retiradas do alto da listagem (a página inicial recua uma página) e notas novas no alto (o fim do ano passa para a página seguinte, com aviso); nota publicada durante a coleta; limite de 2 páginas; bloqueio na conferência do início e no meio da coleta; trava ocupada por outra execução; banco alterado por outra execução; página da listagem fora do ar por mais de 2 minutos (não é pulada); e `MODO_COLETA = "não coletar"` (nenhuma requisição ao site). O notebook usa este código, ajustando apenas o que a verificação da estrutura exigir.
 
 ### A.1. Acesso com repetição em looping
 
@@ -554,31 +596,57 @@ MARCAS_DESAFIO = ("TSPD", "bobcmn")  # marcas da página de desafio vista em 202
 
 
 class BloqueioDeAcesso(Exception):
-    """HTTP 403 ou desafio anti-robô persistente. A coleta para; nunca se contorna."""
+    """HTTP 403 ou desafio anti-robô persistente. A coleta para; nunca se contorna (skill, seção 3.3)."""
 
 
 class EstruturaInesperada(Exception):
-    """A página carregou, mas sem a estrutura esperada: o site mudou."""
+    """A página carregou, mas sem a estrutura esperada: o site mudou (skill, seção 3.2)."""
 
 
-REGISTRO_ACESSO = {"requisicoes": 0, "tentativas_repetidas": 0, "bloqueios": 0}   # somados no banco
+class FalhaDeIntegralidade(Exception):
+    """O texto extraído de uma nota não confere com o corpo da página (skill, seção 4.4)."""
 
 
-def obter_html(cliente, url, pagina_valida, dormir=time.sleep):
+class NotaNaoCarregada(Exception):
+    """A página de uma nota não carregou em LIMITE_POR_NOTA segundos (comando do pesquisador de 10/12/2026).
+    A nota é pulada nesta passagem, sem nada gravado no lugar dela, e buscada de novo na passagem seguinte."""
+
+
+REGISTRO_ACESSO = {"requisicoes": 0, "tentativas_repetidas": 0, "bloqueios": 0}
+AVISO = "⚠"   # marca, na tela, as quedas do site, as notas puladas e os itens ausentes
+
+
+def criar_cliente():
+    """Um único cliente HTTP, com conexão persistente, timeouts explícitos e identificação honesta."""
+    return httpx.Client(
+        headers={"User-Agent": USER_AGENT, "Accept-Language": "pt-BR,pt;q=0.9"},
+        timeout=httpx.Timeout(TIMEOUT_LEITURA, connect=TIMEOUT_CONEXAO),
+        follow_redirects=True,
+    )
+
+
+def obter_html(cliente, url, pagina_valida, dormir=time.sleep, limite=None):
     """Devolve o HTML somente quando a página foi de fato lida (pagina_valida(html) é True).
-    Timeout, queda de conexão, HTTP 429 e 5xx: nova tentativa, em looping, sem limite.
+    Timeout, queda de conexão, HTTP 429 e 5xx: nova tentativa a cada ESPERA_REPETICAO segundos, em looping.
+      Sem `limite` (páginas da listagem), até a página carregar. Com `limite` (páginas das notas), nenhuma
+      tentativa começa depois de `limite` segundos da primeira; esgotado o tempo, levanta NotaNaoCarregada.
     HTTP 404/410: devolve None depois de TENTATIVAS_INDISPONIVEL tentativas.
     HTTP 403 ou desafio anti-robô: depois de LIMITE_BLOQUEIOS_SEGUIDOS, interrompe (nunca contorna).
     Página fora do padrão: depois de TENTATIVAS_ESTRUTURA, interrompe."""
     tentativa = indisponivel = bloqueios = fora_do_padrao = 0
+    inicio = time.monotonic()
     while True:
         tentativa += 1
         REGISTRO_ACESSO["requisicoes"] += 1
         espera_servidor = None
+        opcoes = {}
+        if limite is not None:   # nenhuma tentativa vai muito além do limite da nota
+            restante = max(limite - (time.monotonic() - inicio), 1.0)
+            opcoes["timeout"] = httpx.Timeout(min(TIMEOUT_LEITURA, restante), connect=min(TIMEOUT_CONEXAO, restante))
         try:
-            resposta = cliente.get(url)
+            resposta = cliente.get(url, **opcoes)
         except (httpx.TimeoutException, httpx.TransportError) as erro:
-            motivo = type(erro).__name__
+            motivo = f"o site não respondeu ({type(erro).__name__})"
         else:
             codigo = resposta.status_code
             if codigo == 200:
@@ -597,7 +665,7 @@ def obter_html(cliente, url, pagina_valida, dormir=time.sleep):
                 indisponivel += 1
                 if indisponivel >= TENTATIVAS_INDISPONIVEL:
                     return None
-                motivo = f"HTTP {codigo}"
+                motivo = f"HTTP {codigo} (página não encontrada)"
             elif codigo == 403:
                 bloqueios += 1
                 REGISTRO_ACESSO["bloqueios"] += 1
@@ -605,23 +673,23 @@ def obter_html(cliente, url, pagina_valida, dormir=time.sleep):
                     raise BloqueioDeAcesso(url)
                 motivo = "bloqueio ou desafio anti-robô"
             elif codigo == 429 or codigo >= 500:
-                motivo = f"HTTP {codigo}"
+                motivo = f"o site caiu (HTTP {codigo})"
                 espera_servidor = resposta.headers.get("Retry-After")
             elif codigo != 200:
                 motivo = f"HTTP {codigo}"
-        espera = ESPERAS_REPETICAO[min(tentativa - 1, len(ESPERAS_REPETICAO) - 1)]
-        if espera_servidor and espera_servidor.isdigit():
+        decorrido = time.monotonic() - inicio
+        espera = ESPERA_REPETICAO
+        if espera_servidor and espera_servidor.isdigit():   # o servidor pediu uma espera maior
             espera = max(espera, int(espera_servidor))
+        if limite is not None and decorrido + espera >= limite:   # nenhuma tentativa começa depois do limite
+            print(f"  {AVISO} [tentativa {tentativa}] {motivo} em {url} — {int(decorrido)} s nesta nota: "
+                  f"limite de {limite} s atingido, a nota será pulada")
+            dormir(espera)   # a mesma pausa depois da falha, antes de pedir a próxima nota
+            raise NotaNaoCarregada(f"{tentativa} tentativa(s), a cada {espera} s; última falha: {motivo}")
         REGISTRO_ACESSO["tentativas_repetidas"] += 1
-        print(f"  [tentativa {tentativa}] {motivo} em {url} — nova tentativa em {espera} s")
+        print(f"  {AVISO} [tentativa {tentativa}] {motivo} em {url} — nova tentativa em {espera} s"
+              + (f" ({int(decorrido)} s nesta nota; limite de {limite} s)" if limite is not None else ""))
         dormir(espera)
-
-
-cliente = httpx.Client(
-    headers={"User-Agent": USER_AGENT, "Accept-Language": "pt-BR,pt;q=0.9"},
-    timeout=httpx.Timeout(TIMEOUT_LEITURA, connect=TIMEOUT_CONEXAO),
-    follow_redirects=True,
-)
 ```
 
 ### A.2. Parágrafos integrais e conferência
@@ -683,4 +751,34 @@ def conferir_integralidade(corpo, paragrafos):
         return re.sub(r"\s+", "", unicodedata.normalize("NFC", texto).translate(LARGURA_ZERO))
 
     return compacto(copia.get_text()) == compacto("".join(paragrafos))
+```
+
+### A.3. Página inicial do ano (coleta por ano)
+
+Usa as funções de leitura da listagem do notebook (`url_da_pagina`, `listagem_valida`, `ler_item_da_listagem`, `data_de`) e `PAGINA_INDICADA_INICIAL = B_START_INICIAL // ITENS_POR_PAGINA + 1`.
+
+```python
+def confirmar_pagina_inicial(cliente):
+    """Página em que a primeira passagem começa (comando do pesquisador de 11/12/2026): a indicada em
+    B_START_INICIAL, desde que nenhuma nota do ano fique antes dela. A listagem vai da nota mais recente para a mais
+    antiga, mas com pequenas inversões (em 04/12/2026, de até 4 dias entre notas próximas); por isso, a página
+    anterior à inicial é lida e não pode ter nota do ano: todas as suas notas datadas têm de ser posteriores a
+    DATA_FINAL. Se alguma não for (por exemplo, porque notas retiradas do site fizeram as demais subirem), a
+    passagem recua uma página, e a conferência se repete. A primeira página da listagem não tem página anterior.
+    Devolve (número da página inicial, explicação)."""
+    pagina = PAGINA_INDICADA_INICIAL
+    while pagina > 1:
+        anterior = pagina - 1
+        html = obter_html(cliente, url_da_pagina(anterior), listagem_valida)
+        artigos = html.select_one(SELETORES["listagem"]).select(SELETORES["nota_na_listagem"])
+        datas = [d for d in (data_de(ler_item_da_listagem(a)["data"]) for a in artigos) if d]
+        if datas and min(datas) > D_FIM:
+            return pagina, (f"a página anterior ({anterior}) não tem notas de {ANO}: as suas notas datadas vão de "
+                            f"{max(datas):%d/%m/%Y} a {min(datas):%d/%m/%Y}, depois de {D_FIM:%d/%m/%Y}")
+        situacao = (f"tem nota de {min(datas):%d/%m/%Y}, que não é posterior a {D_FIM:%d/%m/%Y}" if datas
+                    else "não tem notas datadas")
+        print(f"{AVISO} A página {anterior}, anterior à página inicial {pagina}, {situacao}: notas de {ANO} podem "
+              f"estar nela. A passagem recua uma página, e a conferência se repete.")
+        pagina = anterior
+    return 1, "primeira página da listagem, onde estão as notas mais recentes"
 ```
