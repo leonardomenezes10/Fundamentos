@@ -19,7 +19,8 @@ públicas no site do MRE, e o pesquisador as reuniu no CSV `notas_mre_2019_2020.
            parágrafo do corte até o fim do documento, com os anexos. Sem fonte que funcione, o corpo
            fica como está, com a observação de corpo incompleto.
 
-Grava nesta pasta: notas_mre_2019.json, notas_mre_2020.json e relatorio_alteracoes.md.
+Grava notas_mre_2019.json e notas_mre_2020.json na pasta `Governo Bolsonaro`, ao lado desta, e
+relatorio_alteracoes.md nesta pasta (`Outros`; organização em pastas: comando de 15/12/2026).
 
 Uso, de dentro desta pasta:
     python gerar_json.py [--pasta-fontes PASTA]
@@ -57,7 +58,8 @@ warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 # ==========================================================================
 PASTA = Path(__file__).resolve().parent
 ARQUIVO_CSV = PASTA / "notas_mre_2019_2020.csv"
-SAIDAS = {"2019": PASTA / "notas_mre_2019.json", "2020": PASTA / "notas_mre_2020.json"}
+PASTA_BANCOS = PASTA.parent / "Governo Bolsonaro"
+SAIDAS = {"2019": PASTA_BANCOS / "notas_mre_2019.json", "2020": PASTA_BANCOS / "notas_mre_2020.json"}
 RELATORIO = PASTA / "relatorio_alteracoes.md"
 TOTAIS_ESPERADOS = {"2019": 317, "2020": 172}
 LIMITE_EXCEL = 32765                  # caracteres: tamanho em que o Excel cortou os corpos longos
@@ -803,10 +805,10 @@ def main():
     args = parser.parse_args()
     inicio = agora()
 
-    # Um acesso por vez ao site do MRE: com uma coleta em andamento (trava de banco na pasta), não roda
-    travas = sorted(PASTA.glob("nota_mre(*).json.trava"))
+    # Um acesso por vez ao site do MRE: com uma coleta em andamento (trava de banco na pasta de um governo), não roda
+    travas = sorted(PASTA.parent.glob("Governo */nota_mre(*).json.trava"))
     if travas:
-        sys.exit(f"Há coleta em andamento nesta pasta ({', '.join(t.name for t in travas)}). Rode este script "
+        sys.exit(f"Há coleta em andamento na pasta do MRE ({', '.join(t.name for t in travas)}). Rode este script "
                  "depois que ela terminar: ele também acessa o gov.br.")
 
     raiz = next((p for p in (PASTA, *PASTA.parents) if (p / ".git").exists()), PASTA)
