@@ -12,6 +12,14 @@ A análise desses documentos permite observar como o Estado brasileiro enuncia, 
 
 Nesta pasta encontram-se os dados estruturados extraídos dos documentos, os códigos utilizados nas análises, os gráficos resultantes e as respectivas explicações. O detalhamento de cada procedimento consta nos próprios arquivos.
 
+| Onde | O que contém |
+|---|---|
+| [`Governo Lula III`](Governo%20Lula%20III/) | Notas de 2023 a 2026: bancos de dados, notebooks de extração e notebook de análise |
+| [`Governo Bolsonaro`](Governo%20Bolsonaro/) | Notas de 2019 a 2022: bancos de dados, notebooks de extração e notebook de análise |
+| [`Análise_Comparativa_MRE_Bolsonaro_Lula_III.ipynb`](Análise_Comparativa_MRE_Bolsonaro_Lula_III.ipynb) | Análise entre os dois governos |
+| [`Outros`](Outros/) | Extração 2023–2026 em um só notebook, CSV das notas de 2019 e 2020, script e relatório de alterações |
+| [`skill_extração.md`](skill_extração.md) e [`skill_análise.md`](skill_análise.md) | Protocolos da extração (Etapa 01) e da análise (Etapa 02) |
+
 ---
 
 [← Voltar à nota principal](../README.md)

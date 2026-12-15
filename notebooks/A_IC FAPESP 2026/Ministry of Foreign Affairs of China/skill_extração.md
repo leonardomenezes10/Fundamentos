@@ -2,8 +2,8 @@
 name: skill_extração
 description: Coleta das notas do Ministério das Relações Exteriores da China (MFA) sobre o Brasil, publicadas EM INGLÊS na seção Activities da página do Brasil do site do MFA, um governo brasileiro por vez (IC FAPESP 2026). Percorre, página a página, todas as páginas da listagem que trazem notas do período (da primeira página do período, conferida, até a primeira página inteira anterior a ele), entra em cada nota e extrai de forma integral página, posição, título, link, data, hora e parágrafos, registrando "(não encontrado)" quando um item não existe. O conteúdo é coletado, gravado e analisado em inglês, sem nenhuma tradução, correção ou padronização; nomes de países, blocos e termos aparecem em inglês também nas tabelas e figuras. Repete a cada 3 s, em looping, os acessos que falham; a nota que não carrega em 2 minutos é pulada e buscada de novo numa segunda passagem, e o banco só é dado como concluído quando não falta nenhuma nota do período. Abastece o banco nota_mfa(AAAA-AAAA).json, um por governo, e exige no mesmo notebook uma análise prévia feita exclusivamente a partir do .json gravado. Registra como ocorreram as extrações já feitas (Lula III e Bolsonaro). Não produz relatório.
 etapa: 01
-versao: 1.0
-data: 2026-12-14
+versao: 1.1
+data: 2026-12-15
 ---
 
 # Skill de Extração — Notas do MFA da China sobre o Brasil (Etapa 01)
@@ -22,7 +22,7 @@ data: 2026-12-14
 
 **Relação com a skill do MRE.** Esta skill adapta ao site do MFA a [`skill_extração.md`](<../Ministério das Relações Exteriores/skill_extração.md>) da pasta do MRE, versão 1.4, que serviu de protocolo às duas coletas de 2026-12-14. As seções têm a **mesma numeração**: as referências dos notebooks do MFA ao "protocolo, seção 4.6", por exemplo, valem também aqui. O que é diferente está reunido na seção 4.9. Nesta pasta, vale esta skill.
 
-**Vocabulário.** *Nota* é cada publicação da seção *Activities* da página do Brasil (encontros, telefonemas, mensagens, discursos, comunicados). Os dois notebooks existentes usam a palavra *notícia* para a mesma unidade, e o banco usa a chave `notas`.
+**Vocabulário.** *Nota* é cada publicação da seção *Activities* da página do Brasil (encontros, telefonemas, mensagens, discursos, comunicados). Os dois notebooks de coleta usam a palavra *notícia* para a mesma unidade, e o banco usa a chave `notas`.
 
 ---
 
@@ -66,7 +66,7 @@ Os dados produzidos aqui sustentam análises e visualizações que entram em rel
 | Etapa | Função | Onde |
 |---|---|---|
 | **01** | **Coleta integral das notas de um governo para o banco `nota_mfa(AAAA-AAAA).json` + análise prévia, feita a partir do banco gravado** | **esta skill**, no notebook do governo |
-| 02 em diante | Análises de conteúdo, comparações entre governos e com o MRE | skills a criar, por comando do pesquisador |
+| 02 (final) | Análise das notas, por governo e entre os dois governos, com visualizações por comando do pesquisador | [`skill_análise.md`](skill_análise.md) e os três notebooks `Análise_…` |
 
 A análise prévia (seção 6.3) é **descritiva**: conhece o banco (quantas notas, quando, sobre quem) e confere a coleta. Não interpreta enquadramentos, não compara governos e não faz análise lexical; isso fica para as etapas seguintes, que herdam as regras de idioma da seção 1.6.
 
@@ -124,7 +124,7 @@ Autonomia não é arbítrio: toda decisão do agente vale igualmente para todas 
 
 ### 2.1. Governos registrados
 
-Um governo, um banco de dados, um notebook. O **espaço amostral** é dado pelos anos indicados pelo pesquisador e decidido pela **data de publicação** que o site mostra para cada nota.
+Um governo, uma pasta (`Governo Bolsonaro`, `Governo Lula III`), um banco de dados, um notebook de coleta. O banco e o notebook ficam na pasta do governo desde 2026-12-15, por comando do pesquisador. O **espaço amostral** é dado pelos anos indicados pelo pesquisador e decidido pela **data de publicação** que o site mostra para cada nota.
 
 | Governo | Espaço amostral | Datas de publicação incluídas | Banco de dados | Notebook | Registro |
 |---|---|---|---|---|---|
@@ -144,7 +144,7 @@ Um governo, um banco de dados, um notebook. O **espaço amostral** é dado pelos
 - **Lula III, fim do mandato.** O mandato iniciado em 2023 termina em 5/1/2027 (EC nº 111/2021). As notas de 1º a 4/1/2027 ficam fora do espaço amostral, como no MRE, salvo comando do pesquisador.
 - **Bolsonaro.** As demais notas de `index_22.html` são de 2018 e ficam fora pela regra da data.
 
-**Como acrescentar um governo.** Quando o pesquisador mandar, o agente acrescenta **uma linha** em cada tabela, com a data do comando, e não altera as demais. Os nomes seguem o padrão `nota_mfa(<ano inicial>-<ano final>).json` e `Notas_MFA_<Governo>_(<ano inicial>-<ano final>).ipynb`, com `<Governo>` sem espaços nem acentos (`Lula_III`, `Bolsonaro`, `Temer`, `Dilma_II`). Se o pesquisador indicar datas exatas (governo que começa ou termina no meio do ano), elas substituem o ano civil, e os nomes dos arquivos continuam com os anos.
+**Como acrescentar um governo.** Quando o pesquisador mandar, o agente acrescenta **uma linha** em cada tabela, com a data do comando, e não altera as demais. Os nomes seguem o padrão `nota_mfa(<ano inicial>-<ano final>).json` e `Notas_MFA_<Governo>_(<ano inicial>-<ano final>).ipynb`, com `<Governo>` sem espaços nem acentos (`Lula_III`, `Bolsonaro`, `Temer`, `Dilma_II`), e ficam numa pasta nova, `Governo <nome>`, com o mesmo texto do parâmetro `GOVERNO` (`Governo Dilma II`). O pesquisador escolhe também a cor do governo (seção 6.4). Se o pesquisador indicar datas exatas (governo que começa ou termina no meio do ano), elas substituem o ano civil, e os nomes dos arquivos continuam com os anos.
 
 ### 2.2. Comandos comuns a todos os governos
 
@@ -157,6 +157,8 @@ Um governo, um banco de dados, um notebook. O **espaço amostral** é dado pelos
 | Um notebook e um banco para cada **governo completo** | Seções 2.1 e 6 |
 | **As notas são em inglês, o conteúdo usado é o inglês e a análise dos dados é feita em inglês, sem tradução arbitrária nem nada que enfraqueça o método** (2026-12-14) | Seção 1.6 |
 | **A decisão do pesquisador é a última e é levada em consideração acima de tudo** (2026-12-14) | Seção 1.5 |
+| **Organizar a pasta por governo** (2026-12-15) | Seção 2.1 |
+| **Cor dos governos nas figuras: azul para Bolsonaro, vermelho para Lula.** Cor dos países, quando a cor representar o país: verde para o Brasil, azul para os Estados Unidos, vermelho para a China e uma cor característica para os outros (2026-12-15) | Seção 6.4 |
 | A pasta `notebooks/china` e o `MFA_China.ipynb` são só referência | Seção 1.3 |
 | Comandos dados para o MRE e aplicados aqui pelo protocolo: repetir a cada **3 s**, em looping, quando o site cai; pular a nota que não carrega em **2 minutos** e buscá-la numa segunda passagem que abre só o que falta; mostrar na tela o que está sendo coletado; parar na primeira página inteira anterior ao período; analisar só a partir do `.json` gravado; não produzir relatório | Seções 4.2, 4.6, 4.10, 6.3 e 7.2 |
 
@@ -167,6 +169,9 @@ Um governo, um banco de dados, um notebook. O **espaço amostral** é dado pelos
 | 2026-12-14 | Lula III | Extrair do site do MFA as notas da página do Brasil no governo Lula III completo, de `index.html` a `index_11.html`, com título, data, link e todos os parágrafos, e montar notebook e banco com a estrutura dos do MRE | Notebook derivado do `Notas_MRE_Lula_III_(2025).ipynb`, com 43 células e as adaptações da seção 4.9 |
 | 2026-12-14 | Bolsonaro | O mesmo para o governo Bolsonaro completo, de `index_12.html` até a primeira nota de `index_22.html` | Mesmo código; mudam `GOVERNO`, os anos, `INDEX_INICIAL`, `INDEX_FINAL`, `NOTA_FINAL_INDICADA` e os textos que citam o governo e as páginas |
 | 2026-12-14 | Todos | Criar esta skill, muito parecida com a do MRE e adaptada às notas do MFA, para orientar as extrações e registrar como ocorreram as já feitas, com destaque para o uso do inglês sem traduções arbitrárias e para a decisão final do pesquisador | Esta skill, versão 1.0 |
+| 2026-12-15 | Todos | Organizar a pasta em `Governo Lula III` e `Governo Bolsonaro` | Bancos e notebooks movidos sem alteração do conteúdo dos bancos (SHA-256 iguais aos da seção 2.4); nos notebooks, mudaram a conferência da pasta, o link do protocolo e o destino das figuras |
+| 2026-12-15 | Todos | Azul para Bolsonaro e vermelho para Lula | Cor das figuras dos dois notebooks (`COR_GOVERNO`, `ESCALA_GOVERNO`); nenhum número mudou |
+| 2026-12-15 | Todos | Criar a skill de análise e três notebooks de análise | [`skill_análise.md`](skill_análise.md), que rege a etapa seguinte a esta |
 
 ### 2.4. Como ocorreram as extrações de 2026-12-14
 
@@ -202,7 +207,7 @@ Os números vêm do bloco `coleta` de cada banco e foram conferidos contra as no
 3. **Notas publicadas duas vezes.** Os dois pares ficam no banco, porque são dois registros do site. Contá-los como um ou como dois numa análise é decisão do pesquisador.
 4. **O endereço não informa a data.** 47 das 71 notas de 2019–2022 têm endereço com `202406/t20240612_…`, embora publicadas de 2019 a 2021. A data vem sempre do que o site mostra, **nunca do endereço**.
 5. **O banco cita o protocolo da época.** Os dois bancos registram `skill = "skill_extração (pasta do MRE), adaptada ao site do MFA"` e `skill_versao = "1.4"`, porque foram feitos antes desta skill. Isso é verdadeiro e não é reescrito.
-6. **Os dois notebooks estão na pasta sem saídas gravadas.** As tabelas e figuras da análise prévia são refeitas a qualquer momento, sem acessar o site, com `MODO_COLETA = "não coletar"`. Os rótulos delas ainda estão em português (seção 1.6).
+6. **Os dois notebooks estão na pasta sem saídas gravadas.** O repositório retira as saídas no *commit* (filtro `nbstripout` do `.gitattributes`). As tabelas e figuras da análise prévia são refeitas a qualquer momento, sem acessar o site, com `MODO_COLETA = "não coletar"`. Foi assim que os dois foram conferidos em 15/12/2026, depois da mudança de pasta e de cor: 9 de 9 verificações OK em cada um, com os mesmos resultados. Os rótulos delas ainda estão em português (seção 1.6).
 
 ---
 
@@ -403,7 +408,7 @@ Parâmetros: `MOSTRAR_COLETA = True` (com `False`, ficam só os resumos e os avi
 
 ## 5. Estrutura do banco de dados
 
-Arquivo `nota_mfa(AAAA-AAAA).json`, nesta pasta, em **UTF-8**, sem escapar caracteres especiais (`ensure_ascii=False`), com indentação de 2 espaços.
+Arquivo `nota_mfa(AAAA-AAAA).json`, na pasta do governo, em **UTF-8**, sem escapar caracteres especiais (`ensure_ascii=False`), com indentação de 2 espaços.
 
 ```json
 {
@@ -495,7 +500,7 @@ Arquivo `nota_mfa(AAAA-AAAA).json`, nesta pasta, em **UTF-8**, sem escapar carac
 
 ### 6.1. Nome e princípio
 
-Um notebook por governo, nesta pasta, com o nome da seção 2.1. **O código é o mesmo em todos os notebooks**; muda apenas a configuração (célula 1.1) e os textos que citam o governo, os anos e as páginas. O texto explicativo é em português, em linguagem acadêmica, objetiva e clara; o conteúdo das notas e as categorias de análise ficam em inglês (seção 1.6). Os dois notebooks de 2026-12-14 são o modelo dos próximos, com uma correção: os rótulos passam para o inglês.
+Um notebook de coleta por governo, na pasta do governo, com o nome da seção 2.1. **O código é o mesmo em todos os notebooks**; muda apenas a configuração (célula 1.1) e os textos que citam o governo, os anos e as páginas. O texto explicativo é em português, em linguagem acadêmica, objetiva e clara; o conteúdo das notas e as categorias de análise ficam em inglês (seção 1.6). Os dois notebooks de 2026-12-14 são o modelo dos próximos, com uma correção: os rótulos passam para o inglês.
 
 ### 6.2. Estrutura obrigatória
 
@@ -503,7 +508,7 @@ Um notebook por governo, nesta pasta, com o nome da seção 2.1. **O código é 
 1. **Configuração**, em duas células comentadas; nenhum parâmetro fica espalhado pelo código:
    - **1.1 Parâmetros da coleta:** `GOVERNO`, `ANO_INICIAL`, `ANO_FINAL`, `DATA_INICIAL`, `DATA_FINAL`, `ARQUIVO_JSON`, `NOTEBOOK`, `VERSAO_SKILL` (versão desta skill), `URL_LISTAGEM`, `ITENS_POR_PAGINA = 7`, `INDEX_INICIAL`, `INDEX_FINAL`, `NOTA_FINAL_INDICADA`, `LIMITE_PAGINAS = None`, `PARAR_NO_INICIO_DO_PERIODO = True`, `NAO_ENCONTRADO = "(não encontrado)"`, `MODO_COLETA = "retomar"`, `DECISAO_ROBOTS_TXT`, `USER_AGENT`, `PAUSA_ENTRE_REQUISICOES = 2.0`, `TIMEOUT_CONEXAO = 20`, `TIMEOUT_LEITURA = 60`, `ESPERA_REPETICAO = 3`, `LIMITE_POR_NOTA = 120`, `LIMITE_BLOQUEIOS_SEGUIDOS = 5`, `TENTATIVAS_INDISPONIVEL = 3`, `TENTATIVAS_ESTRUTURA = 3`, `MARCAS_DESAFIO`, `PAGINA_DE_ERRO`, `MOSTRAR_COLETA = True`, `CARACTERES_NA_TELA = None`, `SELETORES` (seção 3.2).
    - **1.2 Parâmetros e dicionários da análise prévia:** `TOP_N = 15`, `TOP_PALAVRAS = 20`, `TAMANHO_AMOSTRA = 5`, `SEMENTE_AMOSTRA = 42`, `SALVAR_FIGURAS = False`, `PASTA_FIGURAS`, e os dicionários `PAISES`, `CHINA`, `EXPRESSOES_MASCARADAS`, `NOMES_NAO_CONTADOS`, `BLOCOS`, `TERMOS_DE_INTERESSE`, `PADRAO_DOCUMENTOS_CONJUNTOS`, `STOPWORDS_TITULOS` e `PALAVRAS_DE_DATA`, **com nomes e variantes em inglês**.
-2. **Ambiente e funções:** restrição de pasta (o notebook só roda de dentro desta pasta), bibliotecas (`httpx`, `beautifulsoup4` com `lxml`, `pandas`, `numpy`, `matplotlib`), leitura das datas em inglês por tabela própria, e não pelo idioma do sistema (Anexo A.4), função de acesso com repetição, conferência do robots.txt, leitura da listagem e da nota, extração e conferência dos parágrafos, gravação atômica, passagens, verificações e acompanhamento na tela (célula 2.7).
+2. **Ambiente e funções:** restrição de pasta (o notebook só roda de dentro da pasta do seu governo), bibliotecas (`httpx`, `beautifulsoup4` com `lxml`, `pandas`, `numpy`, `matplotlib`), leitura das datas em inglês por tabela própria, e não pelo idioma do sistema (Anexo A.4), função de acesso com repetição, conferência do robots.txt, leitura da listagem e da nota, extração e conferência dos parágrafos, gravação atômica, passagens, verificações e acompanhamento na tela (célula 2.7).
 3. **Condições de acesso e estrutura do site:** robots.txt, sitemap, desafio anti-robô, conferência da página inicial (seção 4.2, item 8) e leitura dessa página e da primeira nota do período, com os campos extraídos exibidos ao lado do trecho do HTML. Se algo falhar, **a coleta não começa**.
 4. **Coleta:** primeira passagem, com o acompanhamento da seção 4.10 e a gravação ao fim de cada página.
 5. **Segunda passagem e conferência da coleta:** as notas que não entraram no banco; as verificações da seção 7.1, feitas sobre o banco **relido do disco**; e uma **amostra aleatória de 5 notas** (semente fixa) com título, data, hora, primeiro e último parágrafo, em inglês, e link, para conferência manual do pesquisador no site.
@@ -583,12 +588,13 @@ Conteúdo mínimo:
 - **Nomes de países, blocos, regiões, termos e palavras em inglês**, como nas notas; título, subtítulo, eixos e legenda em português. Se a figura for para uma publicação em inglês, o pesquisador comanda a versão em inglês desses textos.
 - Quando valores extremos tornam uma figura ilegível, ela mostra os casos até o percentil 95 e diz no subtítulo quantos ficaram fora e entre que valores; as estatísticas e as tabelas usam todos os casos.
 - Nas tabelas, o texto é sempre exibido como texto (HTML escapado).
-- Por padrão, as figuras **só são exibidas** no notebook (`SALVAR_FIGURAS = False`). Gravação só por comando do pesquisador, em `resultados/<Governo>_(<AAAA>-<AAAA>)/`, em PNG (300 dpi) e PDF, sem sobrescrever resultados anteriores.
+- Por padrão, as figuras **só são exibidas** no notebook (`SALVAR_FIGURAS = False`). Gravação só por comando do pesquisador, em `resultados/<Governo>_(<AAAA>-<AAAA>)/`, na pasta do MFA, em PNG (300 dpi) e PDF, sem sobrescrever resultados anteriores.
+- **Cor (comando de 2026-12-15).** As figuras da análise prévia usam a cor do governo: **azul** (`#2171B5`) para Bolsonaro e **vermelho** (`#D7301F`) para Lula III, com o roxo (`#6E2C8F`) na segunda série, a do corpo das notas. Se uma figura usar a cor para representar **países**, valem o verde para o Brasil (`#2E9E4F`), o azul-escuro para os Estados Unidos (`#1F3F8F`), o vermelho-escuro para a China (`#B2182B`) e uma cor característica, escolhida na hora, para os outros. A mesma figura não usa a cor para governo e país ao mesmo tempo (regras completas na `skill_análise.md`, seção 3.8).
 
 ### 6.5. Execução
 
 - O agente cria o notebook e o **executa por inteiro**: coleta, conferência e análise prévia, e o entrega **com as saídas**. **Exceção por comando:** quando o pesquisador decide executar ele mesmo, o agente não acessa o site e entrega o notebook sem saídas. Cada coleta de 14/12/2026 levou cerca de 4 minutos.
-- **Um notebook de coleta por vez** (seções 2.4, 4.6 e 4.7): antes de começar, o agente confere se há alguma trava `.trava` na pasta e avisa o pesquisador, e o notebook não deve ser executado ao mesmo tempo em outro editor. Depois que o agente grava o notebook executado, o pesquisador o recarrega do disco antes de salvar qualquer coisa no editor.
+- **Um notebook de coleta por vez** (seções 2.4, 4.6 e 4.7): antes de começar, o agente confere se há alguma trava `.trava` nas pastas dos governos e avisa o pesquisador, e o notebook não deve ser executado ao mesmo tempo em outro editor. Depois que o agente grava o notebook executado, o pesquisador o recarrega do disco antes de salvar qualquer coisa no editor.
 - Mudanças pedidas depois em tabelas ou figuras viram **seções novas** acrescentadas ao notebook (ou logo abaixo da figura, se o pesquisador pedir assim), sem alterar as existentes, salvo comando em contrário.
 
 ---
@@ -638,7 +644,7 @@ São gravados **apenas** o banco `nota_mfa(AAAA-AAAA).json` e o notebook corresp
 9. **Neutralidade:** nenhuma nota é incluída ou excluída por tema ou relevância presumida. O vocabulário do MFA é citado como dele, sem suavizar, reforçar ou adotar como descrição da pesquisa.
 10. **Um banco por governo:** substituição, reextração ou atualização só por comando do pesquisador.
 11. **Transparência:** toda escolha fica no código e no texto do notebook, e toda limitação é informada.
-12. **Preservação do material existente:** os notebooks e os bancos desta pasta, a pasta `notebooks/china` e a pasta do MRE não são alterados sem comando.
+12. **Preservação do material existente:** os notebooks e os bancos das pastas dos governos, a pasta `notebooks/china` e a pasta do MRE não são alterados sem comando.
 
 > ⚠️ **RIGOR ACADÊMICO E CIENTÍFICO:** esta pesquisa é financiada pela FAPESP e segue o *Código de Boas Práticas Científicas* da instituição. Uma coleta incompleta, com notas faltando, parágrafos perdidos, palavras traduzidas sem registro ou dados de outras fontes, compromete todas as etapas seguintes e a validade dos resultados publicados. O padrão exigido é o máximo, e **a decisão final é sempre do pesquisador**.
 
