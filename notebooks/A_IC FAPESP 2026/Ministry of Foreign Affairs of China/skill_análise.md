@@ -2,7 +2,7 @@
 name: skill_análise
 description: Etapa 02 (final) do trabalho com as notas do Ministério das Relações Exteriores da China (MFA) sobre o Brasil (IC FAPESP 2026). Sucede a skill_extração.md e fundamenta três notebooks Jupyter, o do governo Bolsonaro, o do governo Lula III e o comparativo, que partem só dos bancos nota_mfa(AAAA-AAAA).json. Orienta a construção, sempre por comando do pesquisador, de visualizações e gráficos que ajudem a interpretar o conteúdo qualitativo das notas. A análise é feita em inglês, sem tradução. Define recorte, pré-processamento, medidas, critérios para afirmar uma diferença entre governos, cores, texto que acompanha cada figura e o modo de apontar inconsistências e falhas de método.
 etapa: 02
-versao: 1.0
+versao: 1.1
 data: 2026-12-15
 ---
 
@@ -16,7 +16,7 @@ data: 2026-12-15
 
 > ⚠️ **ESTE É UM TRABALHO ACADÊMICO, E O ERRO NÃO É ACEITÁVEL.** Toda decisão serve para tornar a análise mais precisa, sem comprometer a fidelidade, a originalidade e a integralidade do conteúdo extraído. Não há distorção, aproximação indevida nem inconsistência silenciosa: o que estiver errado, frágil ou duvidoso é corrigido ou apontado (seção 3.7).
 
-> ⚠️ **A ANÁLISE É FEITA EM INGLÊS.** As notas foram extraídas em inglês. Buscas, contagens, categorias, nomes exibidos e citações ficam em inglês, como o MFA publicou, sem tradução por iniciativa do agente (seção 1.6).
+> ⚠️ **A ANÁLISE É FEITA EM INGLÊS.** As notas foram extraídas em inglês. Buscas, contagens, categorias, nomes exibidos e citações ficam em inglês, como o MFA publicou, sem tradução. A construção das células e os títulos, subtítulos e eixos dos gráficos ficam em português (seção 1.6).
 
 ---
 
@@ -28,12 +28,12 @@ Esta skill integra o projeto de Iniciação Científica *"As Relações Brasil-C
 
 **O que o corpus é**
 
-- As notas em inglês que o MFA classificou na página do Brasil do seu site, reunidas por governo brasileiro: 71 no governo Bolsonaro (2019–2022) e 84 no governo Lula III (2023–2026).
+- As notas em inglês que o MFA classificou na página do Brasil do seu site, reunidas por governo brasileiro: 71 no governo Bolsonaro (2019–2022) e 84 no governo Lula III (2023–2026). Sem os conteúdos repetidos, **70 e 83 entram na análise** (seção 3.1).
 - O **discurso do MFA chinês durante dois governos brasileiros**. Não é o discurso desses governos. Quando uma nota traz a fala de uma autoridade brasileira, é o MFA que a relata, e o texto da análise diz isso.
 
 **O que o corpus não é**
 
-- Não é tudo o que o MFA publicou sobre o Brasil, nem um conjunto de notas *só* sobre o Brasil: 12 notas de 2019–2022 e 11 de 2023–2026 não citam *Brazil*.
+- Não é tudo o que o MFA publicou sobre o Brasil, nem um conjunto de notas *só* sobre o Brasil: 3 notas de cada período não trazem *Brazil* nem *Brazilian*, e muitas tratam sobretudo do BRICS ou do G20.
 - Não é o discurso do MFA em chinês, que pode ser diferente.
 - Não é uma amostra. São todas as notas da página no período. Os intervalos desta skill medem **o quanto um número depende de poucas notas**, e não uma margem de erro em relação a uma população maior.
 
@@ -101,10 +101,12 @@ Ordem de precedência: **(1)** o comando atual do pesquisador; **(2)** os comand
 
 ### 1.6. Análise em inglês
 
-| Fica em inglês, como nas notas | Fica em português, salvo comando |
+**Regra (comando de 2026-12-15): em inglês, só o conteúdo dos gráficos e as palavras ou conteúdos extraídos das notas. Todo o resto fica em português.**
+
+| Fica em inglês, como nas notas | Fica em português |
 |---|---|
-| Termos buscados, dicionários e variantes | Textos explicativos, comentários do código e mensagens |
-| Lemas, expressões, vizinhanças e concordâncias | Títulos, subtítulos e nomes dos eixos das figuras |
+| Termos buscados, dicionários e variantes | Construção das células: textos, comentários do código e mensagens |
+| Conteúdo dos gráficos: palavras, expressões, vizinhanças e concordâncias | **Títulos, subtítulos**, nomes dos eixos e legendas das figuras |
 | Nomes de países, blocos e termos exibidos (*Brazil*, *UN*, *artificial intelligence*) | Nomes das colunas das tabelas |
 | **Categorias temáticas e as expressões que as formam** | Datas (27/10/2026) e números no padrão brasileiro |
 | Citações das notas, com id e data | |
@@ -142,6 +144,10 @@ Em todos: **(a)** medir com exatidão; **(b)** mostrar de forma legível; **(c)*
 | 2026-12-15 | Criar três notebooks (um por governo e um entre os dois) só com textos e células que preparam o ambiente, sem nenhum gráfico, à espera de comandos | Seções 1.4 e 4.2 |
 | 2026-12-15 | Cor dos países: **verde para o Brasil, azul para os Estados Unidos, vermelho para a China** e uma cor característica para os outros, decidida na hora | Seção 3.8 |
 | 2026-12-15 | Cor dos governos: **azul para Bolsonaro, vermelho para Lula** | Seção 3.8 |
+| 2026-12-15 | Tratar ***Brazil* e *Brazilian*** como a mesma coisa e indicar **(Brazil/Brazilian)** sempre que usados | Seção 3.4; `EQUIVALENTES` e `ROTULOS` |
+| 2026-12-15 | **Sem notas duplicadas:** as que repetem o conteúdo de outra são desconsideradas na análise | Seção 3.1; `NOTAS_REPETIDAS` |
+| 2026-12-15 | **Retirar as palavras** que não significam nada para a pesquisa e só inflam ou atrapalham o resultado | Seção 3.3; `PALAVRAS_RETIRADAS` |
+| 2026-12-15 | Construção das células, títulos e subtítulos dos gráficos **em português**; em inglês, só o conteúdo dos gráficos e o que foi extraído | Seção 1.6 |
 
 Cada comando de análise é registrado na seção 15 do notebook em que foi cumprido. Nesta tabela entram só os que mudam o método ou valem para toda a pasta.
 
@@ -153,17 +159,19 @@ Cada comando de análise é registrado na seção 15 do notebook em que foi cump
 
 | | Bolsonaro (2019–2022) | Lula III (2023–2026) |
 |---|---|---|
-| Notas | 71 | 84 |
-| Por ano | 2019: 31 · 2020: 9 · 2021: 10 · 2022: 21 | 2023: 17 · 2024: 29 · 2025: 29 · 2026: 9 |
+| Notas no banco | 71 | 84 |
+| **Notas na análise** | **70** (a de id 25 repete a 24) | **83** (a de id 57 repete a 56) |
+| Notas na análise, por ano | 2019: 31 · 2020: 9 · 2021: 9 · 2022: 21 | 2023: 17 · 2024: 28 · 2025: 29 · 2026: 9 |
 | Dias cobertos por inteiro | 01/01/2019 a 31/12/2022 (completa) | 01/01/2023 a 13/12/2026 (parcial) |
-| Palavras contadas no corpo | 38.926 | 41.039 |
+| Palavras contadas no corpo | 38.417 | 40.401 |
 | SHA-256 do banco (início) | `32cd837bd53f…` | `84d14a626e54…` |
 
 Números de 15/12/2026, que os notebooks recalculam. Se um banco mudar, a seção 11 do notebook avisa, e esta tabela e os textos já escritos são revistos.
 
 - **Unidade de análise: a nota.** Parágrafo e frase são usados para medir companhia entre palavras.
 - **Corpo e título são separados.** As frequências usam o corpo, porque o primeiro parágrafo costuma repetir o título. Os títulos são analisados à parte.
-- **Todas as notas entram.** Excluir notas é decisão do pesquisador, com motivo registrado em `NOTAS_EXCLUIDAS`. Para ver o efeito de uma exclusão sem mudar o recorte, usa-se `recorte_de_notas`.
+- **Cada conteúdo conta uma vez** (comando de 2026-12-15). Duas notas com o mesmo corpo são a mesma nota para a análise, ainda que o título ou a data mudem: entra a primeira do banco, e a outra é desconsiderada. O banco não é alterado. Notas só **parecidas** não são duplicatas e contam; a seção 11 do notebook aponta as que têm trechos em comum, como as de id 44 e 45 do governo Bolsonaro, em que uma traz parte do discurso publicado na outra.
+- **As demais notas entram todas.** Excluir outras é decisão do pesquisador, com motivo registrado em `NOTAS_EXCLUIDAS`. Para ver o efeito de uma exclusão sem mudar o recorte, usa-se `recorte_de_notas`.
 - **Análise integral.** As contas percorrem todas as notas e todas as palavras do recorte. Se a figura mostra só os primeiros colocados, o texto informa quantos ficaram de fora, e a tabela completa fica disponível.
 
 ### 3.2. Mesmo procedimento nos três notebooks
@@ -184,10 +192,35 @@ As células marcadas `[CÉLULA COMUM n]` são **idênticas** nos três. Só a c�
 | **Plurais em nomes** | *Ministers* e *minister* contam juntos, também em maiúscula | `PLURAIS_REUNIDOS` |
 | **Grafias** | *UN* e *U.N.*, *multipolar* e *multi-polar* contam juntos. Sem isso, uma mudança de grafia pareceria diferença entre os governos | `GRAFIAS_REUNIDAS` |
 | **Siglas** | *US* e *WHO* em maiúsculas não se confundem com *us* e *who* | — |
-| **Palavras de conteúdo** | Substantivos, nomes próprios, verbos, adjetivos e advérbios. Palavras gramaticais (*stopwords* do spaCy) saem da lista, **mas contam no total** de palavras | `STOPWORDS_ADICIONAIS`, `STOPWORDS_MANTIDAS` |
+| **Brazil e Brazilian** | Contam num só lema, exibido como *Brazil (Brazil/Brazilian)* | `EQUIVALENTES`, `ROTULOS` |
+| **Palavras de conteúdo** | Substantivos, nomes próprios, verbos, adjetivos e advérbios que informam do que a nota trata. As demais são retiradas, como se explica abaixo | `PALAVRAS_RETIRADAS`, `STOPWORDS_MANTIDAS` |
 | **Compostos de países** | *China-Brazil* é uma palavra própria na lista de lemas. Nas buscas de países, o hífen separa os nomes, e as duas menções contam | `SEPARAR_COMPOSTOS_DE_NOMES` |
 
 **Toda regra é geral e vale para os dois governos.** Uma correção nova só entra se o erro for verificado no texto, e entra na lista. A coluna `formas` das tabelas mostra o que foi reunido em cada lema.
+
+**Palavras retiradas da análise (comando de 2026-12-15)**
+
+Sai a palavra que, **sozinha, não diz do que a nota trata** e só infla a contagem ou atrapalha a leitura:
+
+| Grupo | Exemplos |
+|---|---|
+| Palavras gramaticais (lista do spaCy) | *the*, *of*, *with*, *just*, *side*, *together*, *say*, *make* |
+| Tempo e calendário | *year*, *today*, *current*, *November* |
+| Números e ordinais | *second*, *fifth*, *percent* |
+| Cargos, órgãos e tratamento | *president*, *minister*, *ambassador*; *Political Bureau of the CPC Central Committee*, *heads of state* |
+| Nomes de pessoas | *Xi Jinping*, *Wang Yi*, *Luiz Inácio Lula da Silva*, *Jair Bolsonaro* |
+| Cena do encontro | *meeting*, *attend*, *host*, *phone*, *airport* |
+| Verbos de relato e cortesia | *express*, *stress*, *welcome*, *thank*, *hope* |
+| Genéricas | *new*, *important*, *great*, *issue*, *role*, *level*, *continue* |
+
+Regras da retirada:
+
+1. **O critério é o tipo da palavra**, nunca o governo em que ela é mais comum nem o resultado que ela produz. A lista é a mesma para os dois. Fora as gramaticais, a retirada atinge 16,8% das palavras do governo Bolsonaro e 16,9% das do governo Lula III: o peso é quase igual, e ela não cria diferença entre eles.
+2. **Na dúvida, a palavra fica.** Ficam, por exemplo, *visit*, *summit* e *dialogue*, que dizem que tipo de ato é; *support*, *oppose* e *safeguard*, que dizem posição; *common*, *mutual* e *comprehensive*, que fazem parte de fórmulas do MFA.
+3. **Cargo e órgão saem como expressão inteira**, para não levar o assunto junto: *political* sai de *Political Bureau*, mas fica em *political settlement*.
+4. **Nas expressões**, a genérica pode acompanhar uma palavra de conteúdo (*new development bank*, *new era*), mas não encerrar a expressão. As dos outros grupos não entram.
+5. **Nada se perde.** As retiradas continuam no texto, no total de palavras (as taxas não mudam) e nas buscas. `palavras_retiradas()` mostra cada uma, e `concordancia("Xi Jinping")` encontra qualquer nome. Os verbos modais são medidos à parte (`modais`).
+6. **A lista pode mudar por comando.** Uma palavra volta com `STOPWORDS_MANTIDAS` e sai pelo grupo "outras, por comando". Como a mudança altera rankings e testes, as figuras já feitas são revistas. O agente não retira nem devolve uma palavra depois de ver o resultado sem avisar.
 
 ### 3.4. Medidas
 
@@ -199,10 +232,11 @@ As células marcadas `[CÉLULA COMUM n]` são **idênticas** nos três. Só a c�
 | **Dispersão** (DP) | 0 = espalhado em proporção ao tamanho das notas; 1 = concentrado | Termos raros têm DP alto por natureza |
 | **Maior fatia** | Parte das ocorrências que vem de uma só nota | Acima da metade, o termo é daquela nota, e o texto diz isso |
 | **Intervalo de 95%** | Quanto o número muda quando as notas são reamostradas (*bootstrap*, 2.000 vezes) | Não é margem de erro de amostra (seção 1.1) |
-| **Porcentagem de notas** | Com intervalo de Wilson; a diferença, com o de Newcombe e o teste de Fisher | Uma nota vale 1,41 ponto no governo Bolsonaro e 1,19 no governo Lula III |
+| **Porcentagem de notas** | Com intervalo de Wilson; a diferença, com o de Newcombe e o teste de Fisher | Uma nota vale 1,43 ponto no governo Bolsonaro e 1,20 no governo Lula III |
 
 - **Frequência e alcance aparecem juntos.** *Muitas vezes em poucas notas* e *poucas vezes em muitas notas* são fenômenos diferentes.
-- **Gentílicos.** *Brazilian* e *Chinese* não contam como *Brazil* e *China* por padrão. O efeito é grande: no governo Bolsonaro, 25 títulos citam *Brazil* e outros 10 trazem só *Brazilian*; no governo Lula III, 30 e 32. Os dois números são informados. Ligar `CONTAR_GENTILICOS` favorece *Brazil* e *China* num ranking com outros países, cujos gentílicos não estão no dicionário.
+- ***Brazil* e *Brazilian* são a mesma coisa** (comando de 2026-12-15), em todas as buscas, listas e contagens. Sempre que aparecem, o rótulo diz isso: ***Brazil (Brazil/Brazilian)***, ou *(Brazil/Brazilian)* dentro de uma expressão. O efeito é grande nos títulos: 9 notas do governo Bolsonaro e 31 do governo Lula III trazem no título só *Brazilian*.
+- **Cuidado num ranking de países.** Só o Brasil soma o adjetivo; os outros contam só pelo nome, e isso os deixa abaixo do que teriam pela mesma regra. No governo Bolsonaro, *Russia* iria de 15 para 23 notas com *Russian*, *India* de 15 para 22 e *South Africa* de 14 para 22. A figura que puser o Brasil ao lado de outros países diz isso no texto. Aplicar a regra a todos é decisão do pesquisador (seção 6).
 - **Busca.** Sigla exige maiúsculas exatas; nome próprio exige a inicial maiúscula; expressão comum não distingue caixa; a variante mais longa prevalece (*South Sudan* não conta como *Sudan*).
 
 ### 3.5. Categorias temáticas
@@ -231,9 +265,9 @@ Uma diferença só é chamada de **sustentada** quando cumpre os seis critérios
 
 Se passar em G² e *Log Ratio* e falhar em outro, é **frágil**, e o texto diz qual critério falhou. Nos demais casos, **sem diferença sustentada**, o que não quer dizer "igual".
 
-- **Varredura × pergunta.** Ao testar todo o vocabulário (1.225 lemas com a frequência mínima), alguns passam por acaso. Numa varredura, o texto só afirma as diferenças que têm também `bonferroni = True`. Para termos definidos **antes** pelo pesquisador, bastam os seis critérios. O texto sempre diz qual dos dois casos é.
-- **Nomes próprios** (`classe` PROPN) são mostrados à parte: presidentes e ministros mudam com o governo, e isso não é mudança de vocabulário.
-- **Explicações concorrentes.** Antes de atribuir uma diferença ao período de governo, o agente verifica: o **BRICS** (no título de 36 das 71 notas de 2019–2022 e de 13 das 84 de 2023–2026), o **tipo de texto** (encontro, telefonema, discurso, documento conjunto), a **pandemia** e o **ritmo de publicação**. O teste habitual é refazer a conta com `recorte_de_notas`, por exemplo sem as notas do BRICS, e informar se a diferença permanece.
+- **Varredura × pergunta.** Ao testar todo o vocabulário (846 lemas com a frequência mínima), alguns passam por acaso. Numa varredura, o texto só afirma as diferenças que têm também `bonferroni = True`. Para termos definidos **antes** pelo pesquisador, bastam os seis critérios. O texto sempre diz qual dos dois casos é.
+- **Nomes próprios.** Pessoas e cargos já saíram das listas, porque mudam com o governo e isso não é mudança de vocabulário. Países, foros e iniciativas ficaram e são identificados na coluna `classe` (PROPN).
+- **Explicações concorrentes.** Antes de atribuir uma diferença ao período de governo, o agente verifica: o **BRICS** (no título de 36 das 70 notas de 2019–2022 e de 13 das 83 de 2023–2026), o **tipo de texto** (encontro, telefonema, discurso, documento conjunto), a **pandemia** e o **ritmo de publicação**. O teste habitual é refazer a conta com `recorte_de_notas`, por exemplo sem as notas do BRICS, e informar se a diferença permanece.
 - **Associação não é causa.** "A taxa é maior nas notas publicadas durante o governo X" é o que o dado permite dizer. "O governo X levou o MFA a…" não é.
 - **Período incompleto.** 2026 não terminou. Comparam-se taxas e porcentagens, e não totais, e o ano vem marcado como incompleto.
 - **Ordem e sinal.** Bolsonaro vem antes de Lula III por ordem cronológica, e o sinal positivo indica taxa maior em Lula III. É só convenção.
@@ -249,7 +283,7 @@ Se passar em G² e *Log Ratio* e falhar em outro, é **frágil**, e o texto diz 
 | **Cuidado** | O resultado está certo, mas pode ser mal lido | Escrever nas fragilidades da figura |
 | **Limite** | É próprio do corpus e não tem correção | Declarar no texto |
 
-A seção 11 de cada notebook já procura e mede os problemas conhecidos: notas publicadas duas vezes (ids 24 e 25 no governo Bolsonaro; 56 e 57 no governo Lula III), concentração em poucas notas, peso do BRICS, notas sem *Brazil*, gentílicos, palavras retiradas, grafias, frases repetidas, cobertura parcial e diferença entre os notebooks. O que for descoberto depois entra com `apontar(...)`.
+A seção 11 de cada notebook já procura e mede os problemas conhecidos: conteúdos repetidos e trechos em comum entre notas, concentração em poucas notas, peso do BRICS, notas que não citam o Brasil, efeito de juntar *Brazilian* a *Brazil*, palavras retiradas, grafias, frases repetidas, cobertura parcial e diferença entre os notebooks. O que for descoberto depois entra com `apontar(...)`.
 
 **Gafes frequentes nesse tipo de análise, e o que fazer**
 
@@ -261,7 +295,7 @@ A seção 11 de cada notebook já procura e mede os problemas conhecidos: notas 
 | Escolher termos depois de ver o resultado | Só aparece o que confirma | Definir antes; declarar o que veio depois |
 | Testar centenas de palavras e mostrar as que passaram | Algumas passam por acaso | Correção de Bonferroni e número de testes no texto |
 | Somar sentidos diferentes da mesma palavra | *heads of state* (país) e *Rio de Janeiro state* (unidade da federação) | Concordância antes da contagem |
-| Dizer que algo "não aparece" | Pode estar em sigla, gentílico ou outra grafia | Buscar todas as formas e conferir a seção 11 |
+| Dizer que algo "não aparece" | Pode estar em sigla, adjetivo, outra grafia ou entre as palavras retiradas | Buscar todas as formas com `concordancia` e conferir a seção 11 |
 | Comparar porcentagens de 9 notas | Cada nota vale 11 pontos | Agrupar períodos ou mostrar o número absoluto |
 | Ver causa no que é só coincidência no tempo | Muitas coisas mudaram entre 2019 e 2026 | Linguagem de associação e explicações concorrentes |
 | Citar um trecho fora do contexto ou como se fosse do Brasil | Troca quem fala | Ler a nota inteira e indicar quem fala |
@@ -272,7 +306,7 @@ A seção 11 de cada notebook já procura e mede os problemas conhecidos: notas 
 
 | O que a cor representa | Cor | Código |
 |---|---|---|
-| **Brazil** | **verde** | `#2E9E4F` |
+| **Brazil** (Brazil/Brazilian) | **verde** | `#2E9E4F` |
 | **United States** | **azul** (escuro) | `#1F3F8F` |
 | **China** | **vermelho** (escuro) | `#B2182B` |
 | *European Union* | amarelo, como na pasta *Planos Nacionais de IA* | `#EDB120` |
@@ -298,7 +332,7 @@ São os mesmos tons da pasta do MRE, para que figuras das duas possam aparecer j
 **Regras das figuras**
 
 1. **O gráfico responde a uma pergunta.** A forma é a mais simples que a responde. Se um número ou uma tabela bastarem, o agente diz isso.
-2. **Título** diz o que a figura mostra. **Subtítulo** traz governo, período, parte da nota, medida e número de notas. Ano incompleto vem marcado.
+2. **Título, subtítulo, eixos e legenda em português;** conteúdo em inglês. O título diz o que a figura mostra. O subtítulo traz governo, período, parte da nota, medida e número de notas. Ano incompleto vem marcado.
 3. Eixo de barras começa em zero. Não há dois eixos verticais, 3D, pizza com muitas fatias, nem escala cortada sem aviso.
 4. Painéis comparados têm a **mesma escala**. Se não puderem ter, o texto avisa.
 5. Nome exibido legível, sem sobreposição. Valores aparecem quando ajudam. Cor nunca é a única forma de identificar um item.
@@ -357,19 +391,19 @@ Ponto de partida para os comandos. **Nada aqui foi construído**, e a lista não
 
 | Pergunta | Forma sugerida | Base | Risco principal |
 |---|---|---|---|
-| Que palavras o MFA mais usa? | Barras horizontais, com taxa e alcance | `frequencias` | Cargos e fórmulas no topo |
+| Que palavras o MFA mais usa? | Barras horizontais, com taxa e alcance | `frequencias` | Fórmulas diplomáticas no topo |
 | Frequente em muitas notas ou concentrado em poucas? | Dispersão: taxa × alcance | `frequencias` | Rótulos sobrepostos |
 | Que expressões se repetem? | Barras | `expressoes` | Expressões que contêm outras |
-| Que países, blocos ou foros aparecem? | Barras; título e corpo lado a lado | `ranking` | Citar não é tratar do país |
+| Que países, blocos ou foros aparecem? | Barras; título e corpo lado a lado | `ranking` | Citar não é tratar do país; só o Brasil soma o adjetivo |
 | Quem aparece com quem? | Mapa de calor ou rede simples | `coocorrencias` | Estar junto não é cooperar nem se opor |
 | Quando um tema aparece? | Linha do tempo com um ponto por nota | `no_tempo`, `citam` | Poucas notas por período |
-| Como evolui por ano? | Barras ou linhas, com o número de notas | `no_tempo` | 2020 e 2021 têm 9 e 10 notas; 2026 está incompleto |
+| Como evolui por ano? | Barras ou linhas, com o número de notas | `no_tempo` | 2020 e 2021 têm 9 notas cada; 2026 está incompleto |
 | Em que contexto um termo aparece? | Tabela de concordância | `concordancia` | Escolher só os trechos convenientes |
 | Com que palavras um termo anda? | Barras por G² ou rede em torno do termo | `vizinhanca` | Vizinhança não é opinião |
 | Onde, dentro das notas, o termo aparece? | Faixas por nota, com a posição de cada ocorrência | `concordancia` | Notas de tamanhos diferentes |
 | Que peso tem cada tema? | Barras com intervalo; temas × anos em mapa de calor | `tabela_categorias` | Depende da validação (3.5) |
 | O tom é de dever, intenção ou possibilidade? | Barras de *should*, *will*, *must*, *can* | `modais` | O verbo modal tem mais de um sentido |
-| O que distingue os dois períodos? *(comparativo)* | Barras divergentes por *Log Ratio* | `comparar_lemas`, `comparar_expressoes` | Nomes próprios, BRICS e testes múltiplos |
+| O que distingue os dois períodos? *(comparativo)* | Barras divergentes por *Log Ratio* | `comparar_lemas`, `comparar_expressoes` | BRICS e testes múltiplos |
 | A presença de um país ou foro muda? *(comparativo)* | Dois pontos ligados por linha, com intervalo da diferença | `comparar_presenca` | Porcentagem sem o número de notas |
 | O peso dos temas muda? *(comparativo)* | Dois pontos ligados, ou painéis | `comparar_categorias` | Lista que favorece um período |
 | A mesma fórmula muda de uso? *(comparativo)* | Trechos dos dois períodos lado a lado | `concordancia` | Trechos não representativos |
@@ -405,7 +439,7 @@ Um comando completo diz **a pergunta**, **o que medir**, **o recorte** e, se hou
 | Criar uma visualização | *No notebook do Lula III, mostre quantas notas por ano citam "artificial intelligence", com os trechos.* |
 | Comparar | *No comparativo, veja se "multilateralism" pesa mais num dos períodos e se isso se mantém sem as notas do BRICS.* |
 | Definir categorias | *Proponha categorias para cooperação econômica, segurança e tecnologia, com expressões das notas, para eu aprovar.* |
-| Mudar uma regra | *Conte "Brazilian" como Brazil. Mostre antes o que muda.* |
+| Mudar uma regra | *Devolva "new" à lista de palavras. Mostre antes o que muda.* |
 | Pedir crítica | *Aponte os problemas da figura 14.2 antes de eu usá-la no relatório.* |
 | Guardar | *Salve a figura 14.2 em resultados.* |
 
@@ -419,18 +453,19 @@ Antes de entregar, o agente confere:
 
 1. **Comando:** tudo o que foi pedido está feito, e nada além do pedido foi construído.
 2. **Insumo:** bancos intactos (SHA-256 igual) e nenhuma fonte externa.
-3. **Inglês:** termos, categorias, nomes e citações em inglês, como nas notas.
-4. **Recorte:** todas as notas do recorte entraram; exclusões, se houver, estão declaradas.
+3. **Idioma:** conteúdo dos gráficos, termos, categorias, nomes e citações em inglês, como nas notas; células, títulos, subtítulos e eixos em português.
+4. **Recorte:** nenhum conteúdo conta duas vezes; todas as outras notas entraram; exclusões, se houver, estão declaradas.
 5. **Números:** figura, tabela e texto dizem o mesmo valor, e pelo menos um foi conferido de outro modo.
 6. **Igualdade:** células comuns idênticas nos três notebooks; o mesmo termo tem o mesmo número no individual e no comparativo.
-7. **Comparação:** taxas, seis critérios, nomes próprios à parte, explicações concorrentes verificadas.
-8. **Cores:** verde para o Brasil, azul para os Estados Unidos, vermelho para a China; azul para Bolsonaro, vermelho para Lula III; um só sentido por figura.
-9. **Leitura:** a figura foi olhada, está legível, com título, subtítulo, eixos e legenda.
-10. **Texto:** as quatro partes estão presentes, a observação está separada da inferência e as citações foram conferidas.
-11. **Problemas:** inconsistências e falhas apontadas, com o efeito medido.
-12. **Execução:** o notebook roda do início ao fim, sem erro, e as 27 conferências da seção 12 (16 nos individuais) passam.
-13. **Registro:** comando anotado na seção 15; mudanças de método, na seção 2.3 desta skill.
-14. **Saídas:** nada em `resultados/` sem comando.
+7. **Comparação:** taxas, seis critérios, explicações concorrentes verificadas.
+8. **Vocabulário:** nenhuma palavra retirada aparece nas figuras, e *Brazil* vem sempre com a indicação (Brazil/Brazilian).
+9. **Cores:** verde para o Brasil, azul para os Estados Unidos, vermelho para a China; azul para Bolsonaro, vermelho para Lula III; um só sentido por figura.
+10. **Leitura:** a figura foi olhada, está legível, com título, subtítulo, eixos e legenda.
+11. **Texto:** as quatro partes estão presentes, a observação está separada da inferência e as citações foram conferidas.
+12. **Problemas:** inconsistências e falhas apontadas, com o efeito medido.
+13. **Execução:** o notebook roda do início ao fim, sem erro, e as 33 conferências da seção 12 (19 nos individuais) passam.
+14. **Registro:** comando anotado na seção 15; mudanças de método, na seção 2.3 desta skill.
+15. **Saídas:** nada em `resultados/` sem comando.
 
 Se um item falhar, o agente corrige. Se não puder corrigir, informa.
 
@@ -442,13 +477,11 @@ Escolhas que cabem ao pesquisador. Enquanto não houver comando, vale o padrão.
 
 | Questão | Padrão atual | O que muda |
 |---|---|---|
-| As duas notas publicadas em dobro contam uma ou duas vezes? | Duas, como no site (`"manter"`) | 1,3% das palavras do governo Bolsonaro e 1,6% das do governo Lula III |
-| *Brazilian* conta como *Brazil*? | Não; os dois números são informados | Títulos com o Brasil: 25 ou 35 no governo Bolsonaro; 30 ou 62 no governo Lula III |
-| *side*, *together* e *just* ficam fora da lista de palavras? | Sim, pela lista do spaCy | *just* (*more just and equitable*): 23 ocorrências no governo Bolsonaro e 71 no governo Lula III, somados todos os sentidos |
-| *China-Brazil* é uma palavra ou duas na lista de lemas? | Uma. Nas buscas de países, duas | 114 compostos com os dois nomes no governo Bolsonaro e 228 no governo Lula III |
+| Os outros países também somam o adjetivo (*Russian*, *Indian*, *Chinese*)? | Não; só o Brasil | *Russia*: 15 ou 23 notas no governo Bolsonaro; 7 ou 10 no governo Lula III. *Chinese* segue separado de *China* |
+| *China-Brazil* é uma palavra ou duas na lista de palavras? | Uma. Nas buscas de países, duas | 113 compostos com *China* ou *Brazil* no governo Bolsonaro e 222 no governo Lula III |
+| Alguma palavra retirada deve voltar, ou outra deve sair? | A lista da seção 3.3 | Rankings e comparações de vocabulário |
 | Que categorias temáticas usar? | Nenhuma | Seção 3.5 |
 | Que cor dar a cada um dos outros países? | Cinza até a escolha | Seção 3.8 |
-| Títulos, eixos e textos também em inglês? | Em português | Só a apresentação. O conteúdo já é em inglês |
 
 ---
 

@@ -172,6 +172,7 @@ Um governo, uma pasta (`Governo Bolsonaro`, `Governo Lula III`), um banco de dad
 | 2026-12-15 | Todos | Organizar a pasta em `Governo Lula III` e `Governo Bolsonaro` | Bancos e notebooks movidos sem alteração do conteúdo dos bancos (SHA-256 iguais aos da seção 2.4); nos notebooks, mudaram a conferência da pasta, o link do protocolo e o destino das figuras |
 | 2026-12-15 | Todos | Azul para Bolsonaro e vermelho para Lula | Cor das figuras dos dois notebooks (`COR_GOVERNO`, `ESCALA_GOVERNO`); nenhum número mudou |
 | 2026-12-15 | Todos | Criar a skill de análise e três notebooks de análise | [`skill_análise.md`](skill_análise.md), que rege a etapa seguinte a esta |
+| 2026-12-15 | Todos | Na análise: *Brazil* e *Brazilian* contam juntos, notas de conteúdo repetido são desconsideradas e palavras sem significado para a pesquisa são retiradas | Etapa 02 (`skill_análise.md`, seções 3.1, 3.3 e 3.4). Os bancos continuam integrais, e a análise prévia desta etapa, que descreve o banco, segue contando todas as notas e só *Brazil*: por isso os seus números diferem dos da Etapa 02 |
 
 ### 2.4. Como ocorreram as extrações de 2026-12-14
 
