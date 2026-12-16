@@ -66,6 +66,7 @@ Esta skill integra o projeto de Iniciação Científica *"As Relações Brasil-C
 | Raiz da pasta | As duas skills, o notebook comparativo e, só por comando, `resultados/` |
 | `Governo Lula III/` | Bancos e notebooks de extração de 2023 a 2026 e o notebook de análise do governo |
 | `Governo Bolsonaro/` | Bancos e notebooks de extração de 2019 a 2022 e o notebook de análise do governo |
+| `Análise Brasil-China/`, dentro de cada governo | Seleção das notas sobre a relação Brasil-China, blocos temáticos e análises dessas notas, com skills próprias: `skill_1_seleção.md` e `skill_2_blocos_temáticos.md` |
 | `Outros/` | Notebook da extração 2023–2026 inteira, `notas_mre_2019_2020.csv`, `gerar_json.py` e `relatorio_alteracoes.md`. **Não é insumo da análise** |
 
 ### 1.5. Autoridade do pesquisador e autonomia do agente
@@ -339,6 +340,7 @@ Cada comando que mude **regras** de método, cor ou organização entra nesta ta
 | 2026-12-15 | Cores dos países: **verde para o Brasil, azul para os Estados Unidos, vermelho para a China** e uma cor característica para outros, decidida na hora | Seção 3.7; `COR_PAIS` |
 | 2026-12-15 | Cores dos governos: **azul para Bolsonaro, vermelho para Lula** | Seção 3.7; `COR_GOVERNO` |
 | 2026-12-15 | Em notas com múltiplas traduções, **utilizar somente a parte em português** | Seção 3.2; seção 4 dos notebooks |
+| 2026-12-16 | Criar em cada governo a pasta `Análise Brasil-China`, com a seleção das notas sobre a relação Brasil-China e os blocos temáticos, cada etapa só sob comando. Nessa pasta, o agente define os blocos, e o pesquisador os revê | Seção 1.4 e skills da pasta; exceção à seção 1.5, que pede a decisão do pesquisador antes de definir temas |
 
 **À espera de decisão do pesquisador**
 

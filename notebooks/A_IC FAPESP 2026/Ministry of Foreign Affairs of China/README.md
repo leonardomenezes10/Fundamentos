@@ -12,6 +12,8 @@ Esses documentos constituem o contraponto à perspectiva brasileira, reunida na 
 
 Nesta pasta encontram-se os dados estruturados extraídos dos documentos, os códigos utilizados nas análises, os gráficos resultantes e as respectivas explicações. O detalhamento de cada procedimento consta nos próprios arquivos.
 
+A pasta `Análise Brasil-China`, dentro de [`Governo Lula III`](Governo%20Lula%20III/Análise%20Brasil-China/) e de [`Governo Bolsonaro`](Governo%20Bolsonaro/Análise%20Brasil-China/), organiza as notas em blocos temáticos e reúne as análises feitas a partir deles, cada etapa por comando do pesquisador.
+
 ---
 
 [← Voltar à nota principal](../README.md)

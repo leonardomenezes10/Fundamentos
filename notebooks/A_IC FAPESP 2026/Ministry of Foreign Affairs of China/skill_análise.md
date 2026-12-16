@@ -73,11 +73,13 @@ Ministry of Foreign Affairs of China/
 ├── Governo Bolsonaro/
 │   ├── nota_mfa(2019-2022).json                            ← banco (Etapa 01)
 │   ├── Notas_MFA_Bolsonaro_(2019-2022).ipynb               ← coleta (Etapa 01)
-│   └── Análise_MFA_Bolsonaro_(2019-2022).ipynb             ← análise do governo
+│   ├── Análise_MFA_Bolsonaro_(2019-2022).ipynb             ← análise do governo
+│   └── Análise Brasil-China/                               ← blocos temáticos e análises, com skills próprias
 ├── Governo Lula III/
 │   ├── nota_mfa(2023-2026).json
 │   ├── Notas_MFA_Lula_III_(2023-2026).ipynb
-│   └── Análise_MFA_Lula_III_(2023-2026).ipynb
+│   ├── Análise_MFA_Lula_III_(2023-2026).ipynb
+│   └── Análise Brasil-China/
 └── resultados/                                             ← só existe depois de um comando
 ```
 
@@ -148,6 +150,7 @@ Em todos: **(a)** medir com exatidão; **(b)** mostrar de forma legível; **(c)*
 | 2026-12-15 | **Sem notas duplicadas:** as que repetem o conteúdo de outra são desconsideradas na análise | Seção 3.1; `NOTAS_REPETIDAS` |
 | 2026-12-15 | **Retirar as palavras** que não significam nada para a pesquisa e só inflam ou atrapalham o resultado | Seção 3.3; `PALAVRAS_RETIRADAS` |
 | 2026-12-15 | Construção das células, títulos e subtítulos dos gráficos **em português**; em inglês, só o conteúdo dos gráficos e o que foi extraído | Seção 1.6 |
+| 2026-12-16 | Criar em cada governo a pasta `Análise Brasil-China`, para organizar as notas em blocos temáticos, cada etapa só sob comando. Nessa pasta, o agente define os blocos, e o pesquisador os revê | Seção 1.4 e skills da pasta; exceção à seção 3.5 |
 
 Cada comando de análise é registrado na seção 15 do notebook em que foi cumprido. Nesta tabela entram só os que mudam o método ou valem para toda a pasta.
 
