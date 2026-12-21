@@ -12,7 +12,7 @@ A análise desses documentos permite observar como o Estado brasileiro enuncia, 
 
 Nesta pasta encontram-se os dados estruturados extraídos dos documentos, os códigos utilizados nas análises, os gráficos resultantes e as respectivas explicações. O detalhamento de cada procedimento consta nos próprios arquivos.
 
-Os arquivos estão em duas pastas: [`Notas à Imprensa`](Notas%20à%20Imprensa/), com tudo o que se refere às notas, e `Concórdia Itamaraty`, destinada aos atos internacionais do portal Concórdia, criada em 21/12/2026 e ainda sem arquivos.
+Os arquivos estão em duas pastas: [`Notas à Imprensa`](Notas%20à%20Imprensa/), com tudo o que se refere às notas, e [`Concórdia Itamaraty`](Concórdia%20Itamaraty/), com a coleta dos atos internacionais do Portal Concórdia: o notebook [`Extração_Concórdia.ipynb`](Concórdia%20Itamaraty/Extração_Concórdia.ipynb) e o protocolo que ele segue, [`skill_extração.md`](Concórdia%20Itamaraty/skill_extração.md). Os dois bancos de dados, um por governo, são criados ali quando o notebook é executado.
 
 | Onde, em `Notas à Imprensa` | O que contém |
 |---|---|
