@@ -57,13 +57,13 @@ GOVERNOS = {                                                    # bancos da Etap
                    2025: "nota_mre(2025).json", 2026: "nota_mre(2026).json"}},
 }
 _nfc = lambda texto: unicodedata.normalize("NFC", texto)
-_lugar = tuple(_nfc(p) for p in PASTA.parts[-4:])
-if (_lugar[0], _lugar[1], _lugar[3]) != ("A_IC FAPESP 2026", "Ministério das Relações Exteriores",
-                                         "Análise Brasil-China") or _lugar[2] not in GOVERNOS:
-    raise RuntimeError("Este arquivo só funciona em 'A_IC FAPESP 2026/Ministério das Relações Exteriores/Governo …/"
-                       f"Análise Brasil-China' (está em: {PASTA}).")
-GOVERNO, COR = GOVERNOS[_lugar[2]]["nome"], GOVERNOS[_lugar[2]]["cor"]
-BANCOS, NOTEBOOK_GERAL = GOVERNOS[_lugar[2]]["bancos"], PASTA / GOVERNOS[_lugar[2]]["notebook"]
+_lugar = tuple(_nfc(p) for p in PASTA.parts[-5:])
+if (*_lugar[:3], _lugar[4]) != ("A_IC FAPESP 2026", "Ministério das Relações Exteriores", "Notas à Imprensa",
+                                "Análise Brasil-China") or _lugar[3] not in GOVERNOS:
+    raise RuntimeError("Este arquivo só funciona em 'A_IC FAPESP 2026/Ministério das Relações Exteriores/"
+                       f"Notas à Imprensa/Governo …/Análise Brasil-China' (está em: {PASTA}).")
+GOVERNO, COR = GOVERNOS[_lugar[3]]["nome"], GOVERNOS[_lugar[3]]["cor"]
+BANCOS, NOTEBOOK_GERAL = GOVERNOS[_lugar[3]]["bancos"], PASTA / GOVERNOS[_lugar[3]]["notebook"]
 ANOS = list(BANCOS)
 
 # Busca em dois níveis, na nota inteira e em qualquer língua. O nível 2 existe porque uma declaração do BRICS pode não
@@ -323,7 +323,7 @@ def decisoes_gravadas(pasta=PASTA):
 
 
 def pasta_do_outro_governo():
-    nome = next(g for g in GOVERNOS if g != _lugar[2])
+    nome = next(g for g in GOVERNOS if g != _lugar[3])
     return PASTA_MRE / nome / PASTA.name
 
 

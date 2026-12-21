@@ -10,7 +10,7 @@ data: 2026-12-15
 
 > **Do que trata.** Esta skill orienta a análise das Notas à Imprensa do Ministério das Relações Exteriores (MRE) já extraídas. O pesquisador dá comandos; o agente os cumpre criando **novas visualizações e gráficos** a partir dos bancos `.json`, com o objetivo de **interpretar melhor o conteúdo qualitativo das notas**.
 
-> **Aplicação obrigatória.** Toda análise das notas feita na pasta `notebooks/A_IC FAPESP 2026/Ministério das Relações Exteriores/` **deve** seguir esta skill. O agente a lê por inteiro antes de criar, alterar ou executar qualquer célula dos notebooks de análise.
+> **Aplicação obrigatória.** Toda análise das notas feita na pasta `notebooks/A_IC FAPESP 2026/Ministério das Relações Exteriores/Notas à Imprensa/` **deve** seguir esta skill. O agente a lê por inteiro antes de criar, alterar ou executar qualquer célula dos notebooks de análise.
 
 > ⚠️ **O COMANDO DO PESQUISADOR É A DECISÃO FINAL E É OBEDECIDO EM ÚLTIMA INSTÂNCIA.** Ele prevalece sobre qualquer regra desta skill e sobre o julgamento do agente. O agente trabalha em consonância com os interesses de pesquisa dele e o ajuda a chegar ao seu objetivo. Se enxergar um risco, cumpre e diz qual é o risco (seção 1.5).
 
@@ -43,7 +43,7 @@ Esta skill integra o projeto de Iniciação Científica *"As Relações Brasil-C
 
 ### 1.3. Restrição de ambiente e de fontes
 
-- **Pasta de atuação exclusiva:** `notebooks/A_IC FAPESP 2026/Ministério das Relações Exteriores/`. Os notebooks não rodam fora dela.
+- **Pasta de atuação exclusiva:** `notebooks/A_IC FAPESP 2026/Ministério das Relações Exteriores/Notas à Imprensa/`. Os notebooks não rodam fora dela.
 - **Insumo único:** os oito bancos `.json` da Etapa 01, **somente para leitura**:
   - `Governo Bolsonaro/`: `notas_mre_2019.json`, `notas_mre_2020.json`, `nota_mre(2021).json`, `nota_mre(2022).json`;
   - `Governo Lula III/`: `nota_mre(2023).json`, `nota_mre(2024).json`, `nota_mre(2025).json`, `nota_mre(2026).json`.
@@ -341,6 +341,7 @@ Cada comando que mude **regras** de método, cor ou organização entra nesta ta
 | 2026-12-15 | Cores dos governos: **azul para Bolsonaro, vermelho para Lula** | Seção 3.7; `COR_GOVERNO` |
 | 2026-12-15 | Em notas com múltiplas traduções, **utilizar somente a parte em português** | Seção 3.2; seção 4 dos notebooks |
 | 2026-12-16 | Criar em cada governo a pasta `Análise Brasil-China`, com a seleção das notas sobre a relação Brasil-China e os blocos temáticos, cada etapa só sob comando. Nessa pasta, o agente define os blocos, e o pesquisador os revê | Seção 1.4 e skills da pasta; exceção à seção 1.5, que pede a decisão do pesquisador antes de definir temas |
+| 2026-12-21 | Reunir tudo o que se refere às notas na pasta `Notas à Imprensa/`, dentro da pasta do MRE, ao lado da nova `Concórdia Itamaraty/` | Seção 1.3; caminhos ajustados nos três notebooks e em `ferramentas.py`. "Raiz da pasta" passa a ser a raiz de `Notas à Imprensa/` |
 
 **À espera de decisão do pesquisador**
 

@@ -20,7 +20,7 @@ data: 2026-12-15
 
 > ⚠️ **A ANÁLISE PRÉVIA PARTE DO BANCO DE DADOS `.JSON` GRAVADO.** Em todos os notebooks desta pasta, a análise prévia é feita **exclusivamente a partir do arquivo** `nota_mfa(AAAA-AAAA).json`, relido do disco no início da seção de análise. Ela **nunca** usa variáveis da coleta em memória, o site do MFA ou outra fonte. Assim, pode ser refeita a qualquer momento sem coletar de novo (`MODO_COLETA = "não coletar"`), e cada resultado corresponde a um arquivo identificado pelo SHA-256 (seções 6.2 e 6.3).
 
-**Relação com a skill do MRE.** Esta skill adapta ao site do MFA a [`skill_extração.md`](<../Ministério das Relações Exteriores/skill_extração.md>) da pasta do MRE, versão 1.4, que serviu de protocolo às duas coletas de 2026-12-14. As seções têm a **mesma numeração**: as referências dos notebooks do MFA ao "protocolo, seção 4.6", por exemplo, valem também aqui. O que é diferente está reunido na seção 4.9. Nesta pasta, vale esta skill.
+**Relação com a skill do MRE.** Esta skill adapta ao site do MFA a [`skill_extração.md`](<../Ministério das Relações Exteriores/Notas à Imprensa/skill_extração.md>) da pasta do MRE, versão 1.4, que serviu de protocolo às duas coletas de 2026-12-14. As seções têm a **mesma numeração**: as referências dos notebooks do MFA ao "protocolo, seção 4.6", por exemplo, valem também aqui. O que é diferente está reunido na seção 4.9. Nesta pasta, vale esta skill.
 
 **Vocabulário.** *Nota* é cada publicação da seção *Activities* da página do Brasil (encontros, telefonemas, mensagens, discursos, comunicados). Os dois notebooks de coleta usam a palavra *notícia* para a mesma unidade, e o banco usa a chave `notas`.
 

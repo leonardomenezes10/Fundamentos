@@ -129,7 +129,7 @@ O agente sempre decide. Se a nota couber em dois blocos com razões parecidas, e
 | 9. Conferir | Abre o notebook geral e o relatório e confirma a lista da seção 7 |
 | 10. Informar e parar | Escreve ao pesquisador (seção 4.5). Não começa análises da etapa 3 |
 
-Os comandos rodam de dentro desta pasta, com o Python do ambiente `.venv` chamado pelo caminho completo. Por exemplo: `"$(realpath -s ../../../../../../.venv/bin/python)" ferramentas.py situacao`.
+Os comandos rodam de dentro desta pasta, com o Python do ambiente `.venv` chamado pelo caminho completo. Por exemplo: `"$(realpath -s ../../../../../../../.venv/bin/python)" ferramentas.py situacao`.
 
 ### 4.2. O arquivo de blocos
 
@@ -175,7 +175,7 @@ Os comandos rodam de dentro desta pasta, com o Python do ambiente `.venv` chamad
 |---|---|
 | **Vários anos deste governo** | Uma execução com os anos juntos, e um só JSON de blocos. É o caso normal |
 | **Um ano só, ou parte dos anos** | O mesmo caminho: `blocos_brasil_china_mre(2022).json`. O notebook geral mostra o arquivo que cobre mais anos; para ver outro, `quadro_de_blocos([2022])` |
-| **Os dois governos** | Uma execução em cada pasta, com os mesmos nomes de bloco (seção 3.5). A comparação é feita por comando no notebook comparativo, na raiz da pasta do MRE |
+| **Os dois governos** | Uma execução em cada pasta, com os mesmos nomes de bloco (seção 3.5). A comparação é feita por comando no notebook comparativo, na raiz da pasta `Notas à Imprensa` |
 
 ### 4.4. Mudar ou refazer
 

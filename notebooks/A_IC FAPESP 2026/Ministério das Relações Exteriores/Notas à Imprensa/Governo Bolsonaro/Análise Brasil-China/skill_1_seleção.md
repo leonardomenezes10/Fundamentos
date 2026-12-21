@@ -1,12 +1,12 @@
 ---
 name: skill_1_seleção
-description: Etapa 1 da Análise Brasil-China nas Notas à Imprensa do MRE (IC FAPESP 2026), governo Lula III. Por comando do pesquisador, o agente lê nota a nota o banco de um ou mais anos (2023 a 2026), seleciona as que tratam da relação diplomática entre Brasil e China e descarta as que só citam a China de passagem. Para cada ano, entrega um JSON só com as notas selecionadas, um relatório com o Resumo das Estatísticas Gerais e um notebook. Não inicia a etapa 2 (blocos temáticos).
+description: Etapa 1 da Análise Brasil-China nas Notas à Imprensa do MRE (IC FAPESP 2026), governo Bolsonaro. Por comando do pesquisador, o agente lê nota a nota o banco de um ou mais anos (2019 a 2022), seleciona as que tratam da relação diplomática entre Brasil e China e descarta as que só citam a China de passagem. Para cada ano, entrega um JSON só com as notas selecionadas, um relatório com o Resumo das Estatísticas Gerais e um notebook. Não inicia a etapa 2 (blocos temáticos).
 etapa: Análise Brasil-China, 1 de 3
 versao: 1.0
 data: 2026-12-16
 ---
 
-# Skill 1: seleção das notas sobre a relação Brasil-China (MRE, governo Lula III)
+# Skill 1: seleção das notas sobre a relação Brasil-China (MRE, governo Bolsonaro)
 
 > **Do que trata.** Esta skill é a peneira. Entre todas as notas que o MRE publicou em um ano, ela separa as que tratam da relação diplomática entre Brasil e China. O pesquisador diz o ano; o agente lê, decide nota a nota, grava as selecionadas e mostra o resultado em um notebook do ano.
 
@@ -34,14 +34,14 @@ As etapas são independentes: nenhuma chama a seguinte.
 
 | Ano | Banco, na pasta do governo | Notas | Com termo da busca | Palavras a ler |
 |---|---|---|---|---|
-| 2023 | `nota_mre(2023).json` | 627 | 52 | 50 mil |
-| 2024 | `nota_mre(2024).json` | 631 | 53 | 38 mil |
-| 2025 | `nota_mre(2025).json` | 575 | 56 | 51 mil |
-| 2026, até 10/12 | `nota_mre(2026).json` | 381 | 41 | 20 mil |
+| 2019 | `notas_mre_2019.json` | 317 | 40 | 32 mil |
+| 2020 | `notas_mre_2020.json` | 172 | 14 | 10 mil |
+| 2021 | `nota_mre(2021).json` | 186 | 15 | 13 mil |
+| 2022 | `nota_mre(2022).json` | 200 | 18 | 17 mil |
 
 Situação em 16/12/2026. *Com termo da busca* são as notas que o agente lê (seção 4.1), e não as selecionadas; *Palavras a ler* soma essas notas e os títulos das demais. Se a `triagem` mostrar outros números, o banco mudou: ver a seção 5.4.
 
-O ano de 2026 está incompleto: o banco vai até 10/12/2026, e o notebook indica isso nas figuras.
+Os bancos de 2019 e 2020 vêm do CSV do pesquisador: não trazem o número da nota nem separam os parágrafos. A ferramenta já trata a diferença, e a nota selecionada fica como está no banco.
 
 **As regras desta skill são as mesmas nas pastas dos dois governos**, e os exemplos vêm dos dois. Só mudam o nome do governo, os anos, esta ficha e a nota de exemplo das seções 5.2 e 6. Sem critérios iguais, os governos não poderiam ser comparados: mudou uma regra aqui, muda lá.
 
@@ -53,17 +53,17 @@ Pelo identificador `AAAA-NNN`, o mesmo dos notebooks de análise do MRE. Ele num
 
 ```text
 Análise Brasil-China/
-├── skill_1_seleção.md                       ← esta skill
+├── skill_1_seleção.md                        ← esta skill
 ├── skill_2_blocos_temáticos.md
-├── Análise_Brasil_China_MRE_Lula_III.ipynb  ← notebook geral: etapas 1, 2 e 3
-├── ferramentas.py                           ← código de apoio: busca, confere, grava e mostra
+├── Análise_Brasil_China_MRE_Bolsonaro.ipynb  ← notebook geral: etapas 1, 2 e 3
+├── ferramentas.py                            ← código de apoio: busca, confere, grava e mostra
 ├── Relatórios/
 │
 │   criados por comando do pesquisador:
-├── notas_brasil_china_mre(2026).json        ← etapa 1: as notas selecionadas do ano
-├── Seleção_Brasil_China_MRE_(2026).ipynb    ← etapa 1: o notebook do ano
-├── blocos_brasil_china_mre(2023-2026).json  ← etapa 2: as notas por tema e ano
-└── Análise_[assunto]_MRE_Lula_III.ipynb     ← etapa 3: análises específicas
+├── notas_brasil_china_mre(2022).json         ← etapa 1: as notas selecionadas do ano
+├── Seleção_Brasil_China_MRE_(2022).ipynb     ← etapa 1: o notebook do ano
+├── blocos_brasil_china_mre(2019-2022).json   ← etapa 2: as notas por tema e ano
+└── Análise_[assunto]_MRE_Bolsonaro.ipynb     ← etapa 3: análises específicas
 ```
 
 ### 1.5. Fontes, restrições e autoridade
@@ -87,7 +87,7 @@ Cada ano pedido recebe as suas próprias entregas:
 | **Relatório** | `Relatórios/relatorio_selecao_mre(AAAA).md` | Resumo, síntese, selecionadas, dúvidas, descartadas com o motivo e método |
 | **Tabela do ano inteiro** | `Relatórios/relatorio_selecao_mre(AAAA).csv` | Uma linha para cada nota do banco, com a decisão. Abre no Excel |
 | **Notebook do ano** | `Seleção_Brasil_China_MRE_(AAAA).ipynb` | O resultado para ver e explorar, com a linha do tempo |
-| **Notebook geral** | `Análise_Brasil_China_MRE_Lula_III.ipynb` | Passa a mostrar o ano na parte da etapa 1 |
+| **Notebook geral** | `Análise_Brasil_China_MRE_Bolsonaro.ipynb` | Passa a mostrar o ano na parte da etapa 1 |
 
 O resumo segue o modelo do pesquisador:
 
@@ -197,41 +197,41 @@ Antes de gravar, o agente compara as decisões sobre notas parecidas: no mesmo a
 
 ### 5.1. O comando
 
-Exemplos: *"Execute a skill 1 nas notas do MRE de 2026."* · *"Execute a skill 1 de 2023 a 2026."*
+Exemplos: *"Execute a skill 1 nas notas do MRE de 2022."* · *"Execute a skill 1 de 2019 a 2022."*
 
 | Passo | O que o agente faz |
 |---|---|
 | 1. Entender | Lê esta skill e confirma o ano. Se o ano não foi dito, pergunta. Se for do outro governo, trabalha na pasta dele |
 | 2. Ver o que existe | `python ferramentas.py situacao`. Se o ano já foi feito, avisa e pergunta se é para refazer |
-| 3. Buscar | `python ferramentas.py triagem 2026`. Cria dois arquivos provisórios e mostra onde estão: `leitura_2026.md` e `decisoes_2026.json` |
-| 4. Ler | Lê `leitura_2026.md` do começo ao fim: cada nota e, depois, os títulos das demais. Para abrir uma nota inteira: `python ferramentas.py ler AAAA-NNN` |
-| 5. Decidir | Aplica a seção 3 e preenche `decisoes_2026.json` (seção 5.2) |
+| 3. Buscar | `python ferramentas.py triagem 2022`. Cria dois arquivos provisórios e mostra onde estão: `leitura_2022.md` e `decisoes_2022.json` |
+| 4. Ler | Lê `leitura_2022.md` do começo ao fim: cada nota e, depois, os títulos das demais. Para abrir uma nota inteira: `python ferramentas.py ler AAAA-NNN` |
+| 5. Decidir | Aplica a seção 3 e preenche `decisoes_2022.json` (seção 5.2) |
 | 6. Rever | Compara os casos parecidos (seção 4.3) e relê os motivos |
-| 7. Gravar | `python ferramentas.py gravar-selecao CAMINHO/decisoes_2026.json`. A ferramenta confere tudo e só então grava os arquivos e atualiza os notebooks. Se faltar algo, diz o quê e não grava nada |
+| 7. Gravar | `python ferramentas.py gravar-selecao CAMINHO/decisoes_2022.json`. A ferramenta confere tudo e só então grava os arquivos e atualiza os notebooks. Se faltar algo, diz o quê e não grava nada |
 | 8. Conferir | Abre o notebook do ano e o relatório e confirma a lista da seção 7 |
 | 9. Informar e parar | Escreve ao pesquisador (seção 5.3). Não passa à etapa 2 |
 
-Os comandos rodam de dentro desta pasta, com o Python do ambiente `.venv` chamado pelo caminho completo. Por exemplo: `"$(realpath -s ../../../../../../.venv/bin/python)" ferramentas.py situacao`.
+Os comandos rodam de dentro desta pasta, com o Python do ambiente `.venv` chamado pelo caminho completo. Por exemplo: `"$(realpath -s ../../../../../../../.venv/bin/python)" ferramentas.py situacao`.
 
-**Vários anos de uma vez.** A busca aceita todos juntos: `triagem 2023 2024 2025 2026`. O agente lê e decide um ano por vez, compara os anos no passo 6 e grava todos no fim: `gravar-selecao decisoes_2023.json decisoes_2024.json …`. Cada ano continua com o seu JSON, o seu relatório e o seu notebook.
+**Vários anos de uma vez.** A busca aceita todos juntos: `triagem 2019 2020 2021 2022`. O agente lê e decide um ano por vez, compara os anos no passo 6 e grava todos no fim: `gravar-selecao decisoes_2019.json decisoes_2020.json …`. Cada ano continua com o seu JSON, o seu relatório e o seu notebook.
 
 ### 5.2. O arquivo de decisões
 
 ```json
 {
   "etapa": "1, seleção",
-  "ano": 2026,
-  "comando_do_pesquisador": "Execute a skill 1 nas notas do MRE de 2026.",
+  "ano": 2022,
+  "comando_do_pesquisador": "Execute a skill 1 nas notas do MRE de 2022.",
   "sintese": "…",
   "notas": [
     {
-      "nota": "2026-247",
-      "titulo": "Abertura de mercados para produtos brasileiros na China, no Paraguai e em Palau - Nota Conjunta MRE/MAPA",
+      "nota": "2022-189",
+      "titulo": "Falecimento do ex-Presidente da República Popular da China, Jiang Zemin",
       "decisao": "selecionada",
-      "criterio": "A3",
-      "tema_central": "Abertura do mercado chinês a cálculos biliares bovinos",
-      "motivo": "Informa a assinatura, com a China, do protocolo sanitário que autoriza uma nova exportação brasileira.",
-      "ponto_a_revisar": "A nota trata de três países. Deve ficar na base Brasil-China?",
+      "criterio": "A4",
+      "tema_central": "Falecimento de Jiang Zemin e a Parceria Estratégica",
+      "motivo": "Além das condolências, lembra as duas visitas de Jiang Zemin ao Brasil e a Parceria Estratégica de 1993.",
+      "ponto_a_revisar": "É nota de pesar, com um parágrafo sobre a relação. Deve ficar na base Brasil-China?",
       "decidido_por": "agente"
     }
   ]
@@ -274,27 +274,27 @@ O JSON guarda o primeiro comando e, em `mudancas`, cada troca posterior, com as 
 ```json
 {
   "selecao": {
-    "conteudo": "Notas à Imprensa do MRE de 2026 que tratam da relação Brasil-China (etapa 1)",
-    "governo": "Lula III",
-    "ano": 2026,
-    "banco": "nota_mre(2026).json",
+    "conteudo": "Notas à Imprensa do MRE de 2022 que tratam da relação Brasil-China (etapa 1)",
+    "governo": "Bolsonaro",
+    "ano": 2022,
+    "banco": "nota_mre(2022).json",
     "sha256_do_banco": "…",
-    "periodo_do_banco": "01/01/2026 a 10/12/2026 (ano incompleto)",
+    "periodo_do_banco": "01/01/2022 a 31/12/2022",
     "skill": "skill_1_seleção.md, versão 1.0",
     "gravado_em": "…",
     "comando_do_pesquisador": "…",
     "mudancas": [],
-    "estatisticas": {"total_de_notas_analisadas": 381, "…": "…"},
+    "estatisticas": {"total_de_notas_analisadas": 200, "…": "…"},
     "sintese": "…"
   },
   "notas": [
     {
-      "nota": "2026-247",
+      "nota": "2022-189",
       "…": "todos os campos da nota, iguais aos do banco",
       "selecao": {
-        "criterio": "A3", "relacao": "bilateral", "tema_central": "…", "motivo": "…",
+        "criterio": "A4", "relacao": "bilateral", "tema_central": "…", "motivo": "…",
         "revisao_necessaria": "Sim", "ponto_a_revisar": "…",
-        "termos_encontrados": "China (3)", "decidido_por": "agente"
+        "termos_encontrados": "China (4)", "decidido_por": "agente"
       }
     }
   ]
